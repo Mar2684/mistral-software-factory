@@ -11,6 +11,7 @@ L'usine v2 de Marius : une factory d'agents IA (sessions Vibe) qui produit des l
   - `.vibe/agents/` : les 3 agents (`batisseur`, `examinateur`, `retoucheur`), instructions inline, modèle fort.
   - `.vibe/hooks.toml` + `.vibe/mesures-auto.ps1` : télémétrie automatique des passes (tokens, durée).
   - `AGENTS.md` : consignes permanentes chargées dans toute session ouverte sur un projet.
+  - `factory.ps1` : CLI du projet (`init` / `new` / `check` / `status` / `template`), état dans `usine\.factory\active.json`.
 
 ## Le cycle d'un logiciel
 
@@ -44,7 +45,7 @@ Depuis la racine de ce dépôt :
 powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel"
 ```
 
-Le script crée le repo du logiciel (branches `main` + `dev`), copie le `.vibe` de l'usine et la section mémoire du projet dans le vault Obsidian. Ensuite : session dédiée → `/cadrage` → « cadré » → session NEUVE → `/construire`.
+Le script crée le repo du logiciel (branches `main` + `dev`), copie le `.vibe` et le CLI `usine\factory.ps1` de l'usine, et crée la section mémoire du projet dans le vault Obsidian. Ensuite : session dédiée → `/cadrage` → « cadré » → session NEUVE → `/construire`.
 
 ## Version
 

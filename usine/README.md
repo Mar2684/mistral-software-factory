@@ -4,13 +4,13 @@ Pattern à copier dans chaque nouveau logiciel. Source de vérité : `..\CDC.md`
 
 ## Créer un nouveau logiciel
 
-Depuis le dossier `v2` :
+Depuis la racine du dépôt :
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel"
 ```
 
-Le script crée : le repo git du projet (branches `main` + `dev`), le `.vibe` de l'usine (commandes + agents), et la section mémoire du projet dans le vault Obsidian (`C:\Users\mariu\Documents\vault`).
+Le script crée : le repo git du projet (branches `main` + `dev`), le `.vibe` de l'usine (commandes + agents) + le CLI `usine\factory.ps1`, et la section mémoire du projet dans le vault Obsidian (`C:\Users\mariu\Documents\vault`).
 
 ## Le cycle d'un logiciel (CDC section 3)
 
@@ -61,7 +61,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 status -
 powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 template cadrage-spec -Json
 ```
 
-- `init` : scaffold via `nouveau-logiciel.ps1` (repo git main/dev, `.vibe`, section vault) + `active.json`.
+- `init` : scaffold via `nouveau-logiciel.ps1` (repo git main/dev, `.vibe`, `usine\factory.ps1`, section vault) + `active.json` écrit dans le NOUVEAU projet (`usine\.factory\active.json`).
 - `new <slug>` : branche `NNN-<slug>`, `wiki\projets\<logiciel>\plan-v<N>.md` depuis le gabarit, `active.json` mis à jour. `-DryRun` pour prévisualiser.
 - `check` : valide AGENTS.md, TOMLs (quotes `'''` équilibrées), skills, vault, cadrage/plan si requis. **Gate des agents en début de mission.**
 - `status` : feature active, branche, plan, tâches cochées.

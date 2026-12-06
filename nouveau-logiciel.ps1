@@ -22,7 +22,7 @@ if (-not (Test-Path (Join-Path $Vault "wiki"))) { throw "Vault non migre au form
 
 # 1. Le repo du logiciel : main (deploye) + dev (integration)
 New-Item -ItemType Directory -Path $projet | Out-Null
-Set-Content -Path (Join-Path $projet ".gitignore") -Value "# $Nom`r`n.vibe/mesures-auto.log" -Encoding UTF8
+Set-Content -Path (Join-Path $projet ".gitignore") -Value "# $Nom`r`nusine/.factory/`r`n.vibe/mesures-auto.log" -Encoding UTF8
 git -C $projet init | Out-Null
 git -C $projet add .gitignore
 git -C $projet commit -m "init $Nom" | Out-Null
@@ -32,6 +32,8 @@ git -C $projet checkout -b dev | Out-Null
 # 2. L'usine : commandes + agents + consigne permanente de session
 Copy-Item -Recurse -Path (Join-Path $usine ".vibe") -Destination (Join-Path $projet ".vibe")
 Copy-Item -Path (Join-Path $usine "AGENTS.md") -Destination (Join-Path $projet "AGENTS.md")
+New-Item -ItemType Directory -Path (Join-Path $projet "usine") -Force | Out-Null
+Copy-Item -Path (Join-Path $usine "factory.ps1") -Destination (Join-Path $projet "usine\factory.ps1")
 
 # 3. La section memoire du projet dans le vault (format LLM Wiki : raw = sources immuables, wiki = synthese des agents)
 $date = Get-Date -Format "yyyy-MM-dd"

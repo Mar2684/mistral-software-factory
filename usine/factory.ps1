@@ -1,7 +1,7 @@
 # factory.ps1 - CLI de la factory v2 (inspire de specify-cli / github/spec-kit)
 # Un seul script, aucune dependance. L'etat de la feature active vit dans usine\.factory\active.json
 # (override : $env:FACTORY_FEATURE), jamais deduit de la branche git courante.
-# Usage (depuis la racine du projet) :
+# Usage : "init" depuis la racine du DEPOT factory (la ou vit nouveau-logiciel.ps1) ; "new"/"check"/"status"/"template" depuis la racine du projet :
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 init -Nom "mon-logiciel"
 #   .\usine\factory.ps1 new <slug> [-Logiciel <nom>] [-Description "..."] [-Json] [-DryRun]
 #   .\usine\factory.ps1 check [-RequireCadrage] [-RequirePlan] [-Json] [-PathsOnly]
@@ -25,6 +25,9 @@ $ErrorActionPreference = "Stop"
 
 $racine   = Split-Path -Parent $PSScriptRoot   # racine du projet (le script vit dans usine\)
 $usine    = $PSScriptRoot
+# .vibe vit a la racine du projet (layout copie par nouveau-logiciel.ps1) ; repli : usine\.vibe dans ce depot
+$vibeDir  = Join-Path $racine ".vibe"
+if (-not (Test-Path $vibeDir)) { $vibeDir = Join-Path $usine ".vibe" }
 if (-not $Vault) { $Vault = Join-Path $env:USERPROFILE "Documents\vault" }
 $etatDir  = Join-Path $usine ".factory"
 $etatFile = Join-Path $etatDir "active.json"
@@ -53,8 +56,11 @@ switch ($Commande) {
         if ($Chemin) { $argsInit += @("-Chemin", $Chemin) }
         if ($Vault)  { $argsInit += @("-Vault", $Vault) }
         & (Join-Path $racine "nouveau-logiciel.ps1") @argsInit
+        $projRoot = if ($Chemin) { Join-Path $Chemin $Nom } else { Join-Path $env:USERPROFILE "Documents\Projets\$Nom" }
+        $script:etatDir  = Join-Path $projRoot "usine\.factory"
+        $script:etatFile = Join-Path $script:etatDir "active.json"
         Write-Active $Nom "dev" 0
-        Out-Result ([pscustomobject]@{ ok = $true; commande = "init"; logiciel = $Nom; branche = "dev"; active = $etatFile })
+        Out-Result ([pscustomobject]@{ ok = $true; commande = "init"; logiciel = $Nom; branche = "dev"; projet = $projRoot; active = $etatFile })
     }
     "new" {
         if (-not $Argument) { throw "new exige un <slug>" }
@@ -91,7 +97,7 @@ switch ($Commande) {
         $active = Read-Active
         $log = if ($Logiciel) { $Logiciel } elseif ($active) { $active.logiciel } else { $null }
         if (-not (Test-Path (Join-Path $racine "AGENTS.md"))) { $errors += "AGENTS.md absent a la racine du projet" }
-        $agentsDir = Join-Path $usine ".vibe\agents"
+        $agentsDir = Join-Path $vibeDir "agents"
         $agents = $null
         if (Test-Path $agentsDir) { $agents = Get-ChildItem $agentsDir -Filter "*.toml" -ErrorAction SilentlyContinue }
         if (-not $agents) { $errors += ".vibe\agents : aucun TOML d'agent" }
@@ -102,7 +108,7 @@ switch ($Commande) {
                 if (([regex]::Matches($c, "'''")).Count % 2 -ne 0) { $errors += "TOML desequilibre (''' impaire) : $($a.Name)" }
             }
         }
-        $skillsDir = Join-Path $usine ".vibe\skills"
+        $skillsDir = Join-Path $vibeDir "skills"
         $skills = $null
         if (Test-Path $skillsDir) { $skills = Get-ChildItem $skillsDir -Directory -ErrorAction SilentlyContinue }
         foreach ($s in @("cadrage", "construire", "modif", "lire-memoire", "ecrire-memoire")) {
