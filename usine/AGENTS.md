@@ -22,4 +22,4 @@ Si une réponse t'a coûté une vraie recherche (diagnostic, comparatif, explica
 
 ## Interdits
 
-Merge sur main ou dev sans décision de Marius ; écrire dans la mémoire hors des règles du skill ; modifier ou supprimer un fichier de `raw\` ; sortir du périmètre du projet.
+Merge sur main ou dev sans décision de Marius ; écrire dans la mémoire hors des règles du skill ; modifier ou supprimer un fichier de `raw\` ; sortir du périmètre du projet ; pendant un test UI agent-desktop : voler le premier plan (`focus-window`, `--headed`) ou laisser la fenêtre testée minimisée.

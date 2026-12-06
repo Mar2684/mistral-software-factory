@@ -34,6 +34,7 @@ Session dédiée → `/modif <description>` → le Retoucheur (critères d'élig
 - `examinateur` : verdict PASS ou CHANGES, ne code jamais, ne compile jamais dans le wiki.
 - `retoucheur` : la voie rapide `/modif`.
 - `eclaireur` : documente UNE techno/feature inconnue (preuves exécutées uniquement, 10 essais max par obstacle, jamais de secret) et rend une fiche `wiki\technos\` au gabarit avec recommandation GO / voie alternative / ABANDON. Spawné par la session pendant `/construire`, jamais appelé directement.
+- Règle commune test UI (agent-desktop / agent-browser, doctrine 6/12) : actions headless uniquement, fenêtre jamais focalisée ni minimisée (derrière les autres, 1280x720), un seul pilote par fenêtre ; le codeur s'auto-teste sur son instance `tauri dev`, l'Examinateur teste l'exe release de la branche (contrôle de version + canary `http://tauri.localhost/` anti-mock). Détail dans le CDC et les TOML.
 
 ## Les commandes (`.vibe/skills/`)
 
