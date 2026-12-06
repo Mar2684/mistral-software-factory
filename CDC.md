@@ -40,6 +40,12 @@
 ### Phase 1 — Production (session neuve)
 
 6. L'agent **cadrage+code** relit la mémoire du projet + le dossier de cadrage, puis code le logiciel complet sur une branche **feature**.
+
+**Amendement 6/12 (soir) — l'architecte et l'Éclaireur** : avant d'engendrer le codeur, la session de production découpe le cadrage en **lots** (archivés dans `wiki\projets\<logiciel>\plan-v<N>.md`, ligne au hub + entrée de log) ; pour chaque lot elle se pose la question « assez référencé et connu pour le codeur ? » ; si le lot est trop spécial ou ambigu, elle engendre l'agent **Éclaireur** (profil `.vibe/agents/eclaireur.toml`, pas de plafond fixe : un Éclaireur par lot douteux, les fiches produites dans `technos/` sont réutilisées ensuite) qui rend une fiche `wiki\technos\<sujet>.md` au gabarit (preuves exécutées uniquement, 10 essais max par obstacle, jamais de secret, promesse d'interface, recommandation GO / voie alternative / ABANDON). Le codeur reçoit alors en entrée le cadrage + le plan + le lien de la fiche techno de chaque lot. `connaissances/` reste la couche RÉACTIVE (leçon post-erreur) ; `technos/` est la couche PRÉVENTIVE (doc Éclaireur). Détail dans les skills /construire, lire-memoire, ecrire-memoire.
+
+**Amendement 6/12 (soir, 2) — doctrine test UI agent-desktop (Windows, binaire 2.6)** : les actions par refs sont headless par défaut et ne volent jamais le premier plan (jamais de `focus-window` ni de `--headed` ; `set-value` plutôt que `type`). La fenêtre de l'app testée reste ouverte mais derrière les autres, jamais minimisée (une fenêtre minimisée est invisible pour UIA : éléments `offscreen`, refs invalides ; au besoin `restore` puis re-snapshot) et ramenée à 1280x720. Instance préexistante au lancement : l'agent la ferme proprement (`close-app`, sinon `taskkill /F /T /IM`, cleanup du cache `EBWebView` si panique WebView2 0x800700AA), lance la sienne par chemin absolu et vérifie qu'elle est vivante avant de piloter ; il ferme son instance en fin de test. Cibles : le Bâtisseur s'auto-teste sur son instance dev (`npx tauri dev`) ; l'Examinateur teste la version finale (exe release de la branche, contrôle de version par `VersionInfo.FileVersion` + commit), jamais `tauri dev` ni un navigateur. Canary anti-mock : dans l'exe, le noeud document UIA affiche `http://tauri.localhost/` ; le mock n'est un bug que dans l'exe (navigateur pur = mock par définition). WebView2 se stabilise lentement : `snapshot` avec `--timeout-ms` élevé. Un seul pilote par fenêtre. Détail dans les TOML batisseur/examinateur et la fiche connaissances transverse.
+
+**Amendement 6/12 (soir, 3) — cadrage façon spec + CLI factory (inspiré de github/spec-kit, voir connaissance spec-kit)** : le dossier de cadrage archivé suit le gabarit `wiki\_gabarits\cadrage-spec.md` (objectif + non-goals, user stories priorisées P1..Pn chacune testable indépendamment avec scénarios Given/When/Then, exigences FR-xxx en MUST avec `[NEEDS CLARIFICATION]`, entités clés, critères de succès SC-xxx mesurables, edge cases, cartouche, maquettes liées) ; la numérotation F<N> reste la référence du Bâtisseur et de l'Examinateur. Un CLI `usine\factory.ps1` gère l'état du projet : `init` (scaffold via `nouveau-logiciel.ps1`), `new <slug>` (branche `NNN-<slug>` + `plan-v<N>.md` + `usine\.factory\active.json`), `check -RequireCadrage -RequirePlan -Json` (gate des agents en début de mission, exit 1 si KO), `status`, `template <nom>`. La feature active se lit dans `active.json` (override `$env:FACTORY_FEATURE`), jamais déduite de la branche git.
 7. **Auto-test** : l'agent teste son propre travail. Clics réels, aperçus, vérification visuelle que tout est au bon endroit (agent-desktop pour l'app native, agent-browser pour le web) + tests automatisés / CI.
 8. **Revue** par l'agent **revue** : logique, conformité aux attentes, fidélité aux maquettes élément par élément, avec son propre test UI indépendant.
 9. **Goût humain** de Marius : l'app lancée côte à côte avec les maquettes validées.
@@ -85,33 +91,40 @@ Réécrire l'existant sans justification, changer un comportement, casser un él
 - Des **skills** expliquent comment lire et écrire dans la base : un skill « lire la mémoire » (quelles notes lire pour quel besoin), un skill « écrire la mémoire » (gabarits et règles).
 - **Consigne permanente `AGENTS.md`** (amendement 28/11 soir) : chaque projet factory v2 porte un `AGENTS.md` à sa racine, chargé automatiquement dans le prompt système de TOUTE session ouverte sur le dossier (mécanisme natif du moteur Vibe : « the system prompt carries the project's AGENTS.md »). Il impose : mémoire d'abord (index puis notes ciblées, avant toute réponse), écriture conforme au skill (ingest complet), interdits. C'est ce qui rend la mémoire la première source d'information même pour une session nue sans commande, qui autrement repart de zéro. Créé par `nouveau-logiciel.ps1` avec le pattern.
 
-### Structure proposée (amendée le 28/11 — architecture mémoire enrichie « LLM Wiki »)
+### Structure (amendée le 6/12 — format LLM Wiki de Karpathy, gist llm-wiki.md)
 
 ```
 <vault>/
-  index.md            — catalogue du coffre : lien + résumé 1 ligne par note, ≤80 lignes, lu en premier par tout agent
-  log.md              — chronologie append-only des opérations (format `## [date] opération | titre`)
-  mesures.md           — les mesures globales (tous projets)
-  projets/
-    <logiciel>/
-      <logiciel>.md     — HUB du projet : description + une ligne par note du projet + fiches transverses liées
-      attentes.md      — ce que Marius attend de CE logiciel : éléments numérotés du cadrage, charte, interdits
-      etat.md          — l'état VÉRIFIÉ du logiciel : structure, modules, décisions, ce qui existe
-      mesures.md       — les mesures de CE projet (section 9)
-      cadrage/         — dossier de cadrage + maquettes validées (référence de fidélité)
-  connaissances/
-    <fiche>.md         — fiches transverses à preuve, une page atomique par concept
-  _gabarits/           — gabarits de notes
+  raw/                              — COUCHE SOURCE, immuable : écrite une fois, jamais retouchée
+    projets/<logiciel>/
+      cadrage/    <AAAA-MM-JJ>-cadrage-v<N>.md + maquettes validées (référence de fidélité)
+      retours/    <AAAA-MM-JJ>-retour-gout-<n>.md — retours de goût de Marius, transcription verbatim
+      preuves/    <AAAA-MM-JJ>-<sujet>.<ext> — captures, snapshots, logs, sorties CI
+  wiki/                             — COUCHE WIKI, écrite et maintenue par les agents uniquement
+    index.md            — catalogue : une ligne par page, ≤80 lignes, lu en premier par tout agent
+    log.md              — chronologie append-only des opérations (format `## [date] opération | titre`)
+    mesures.md          — les mesures globales (tous projets)
+    projets/
+      <logiciel>/
+        <logiciel>.md   — HUB du projet : description + une ligne par note du projet + fiches transverses liées
+        attentes.md     — ce que Marius attend de CE logiciel : éléments numérotés du cadrage, charte, interdits
+        etat.md         — l'état VÉRIFIÉ du logiciel : structure, modules, décisions, ce qui existe
+        mesures.md      — les mesures de CE projet (section 9)
+    connaissances/      — fiches transverses RÉACTIVES : leçon d'une erreur rencontrée (problème → preuve → solution), une page atomique par concept
+    technos/            — fiches PRÉVENTIVES : doc d'une techno/feature produite par l'Éclaireur avant la construction (preuves exécutées, recommandation GO/alternative/ABANDON)
+    _gabarits/          — gabarits de notes
 ```
+
+Amendement 6/12 : les sources s'archivent dans `raw\` au moment de leur arrivée (cadrage validé au « cadré », retour de goût transcrit verbatim, preuve d'exécution au moment de la produire), puis ne se retouchent jamais ; chaque page wiki cite ses sources (`Sources : [[...]]`) ; une nouvelle écriture qui dément une page ajoute un callout `> [!warning] Contradiction` sous la ligne caduque, rien ne s'efface. Le coffre reste versionné dans son git dédié.
 
 Le coffre est versionné dans un **git dédié** (vault seul, jamais dans le git d'un projet) : historique, blame, rollback d'une note sans toucher au code.
 
 ### Règles d'écriture strictes
 
-- **Cartes courtes** : max ~80 lignes par note, points d'entrée minces (l'agent ne relit jamais tout : c'est l'économie de la voie rapide). `index.md` est TOUJOURS le premier fichier lu, `log.md` sert la chronologie récente.
+- **Cartes courtes** : max ~80 lignes par note, points d'entrée minces (l'agent ne relit jamais tout : c'est l'économie de la voie rapide). `wiki\index.md` est TOUJOURS le premier fichier lu, `wiki\log.md` sert la chronologie récente.
 - **Hub par projet** (amendement 28/11 soir) : chaque section projet a son hub `<logiciel>.md` (description 1-3 lignes + une ligne par note du projet + fiches liées) ; l'index ne garde qu'UNE ligne par projet (vers son hub) ; le catalogue d'une note de projet vit dans son hub, celui des fiches transverses dans l'index. Aucune note orpheline : le `/audit` vérifie les deux niveaux.
 - **Liens `[[...]]` systématiques** (amendement 28/11) : toute mention d'un projet, d'une fiche ou d'un concept récurrent pointe vers sa page ; chaque note porte une section `## Liens`. Une page atomique par concept dans `connaissances/`.
-- **Ingest complet** (amendement 28/11) : toute écriture touche la note + sa ligne dans `index.md` + une entrée dans `log.md`, et les pages liées si la leçon les concerne. Une analyse utile faite pendant le travail retourne au coffre sous forme de fiche.
+- **Ingest complet** (amendés 28/11 et 6/12) : toute écriture archive d'abord sa source dans `raw\` (cadrage validé, retour de goût, preuve d'exécution), puis touche la page wiki + sa ligne dans `wiki\index.md` (ou son hub) + une entrée dans `wiki\log.md`, et les pages liées si la leçon les concerne. Une analyse utile faite pendant le travail retourne au coffre sous forme de fiche.
 - **Jamais de réécriture en bloc** (amendement 28/11) : append + retouche ciblée uniquement ; la réécriture intégrale d'une note dégrade la mémoire (effet documenté dans la recherche LLM Wiki).
 - **Zéro secret dans le coffre** (amendement 28/11) : on note où vit une clé (chemin du fichier), jamais sa valeur.
 - **Faits vs hypothèses séparés** : jamais mélangés dans une même note.
@@ -144,7 +157,7 @@ Le coffre est versionné dans un **git dédié** (vault seul, jamais dans le git
 
 ### Rôle 2 — l'examinateur (revue)
 
-- Revue du livrable : logique, conformité aux attentes, fidélité aux maquettes élément par élément, avec test UI indépendant (agent-desktop / agent-browser).
+- Revue du livrable : logique, conformité aux attentes, fidélité aux maquettes élément par élément, avec test UI indépendant sur l'exe release de la branche (agent-desktop / agent-browser, doctrine 6/12 soir).
 - Ne code pas. Signale les corrections mémoire nécessaires, n'écrit pas dans le coffre.
 - Sortie : verdict (PASS / CHANGES avec liste précise) remis au bâtisseur, qui corrige et re-passe la revue.
 
@@ -219,7 +232,7 @@ Le coffre est versionné dans un **git dédié** (vault seul, jamais dans le git
 ## 9. Mesure au fil de l'eau
 
 - **L'odomètre** (amendement 1/12, évolution de la leçon ㉔) : les tokens et la durée de chaque passe sont mesurés AUTOMATIQUEMENT par `.vibe/mesures-auto.ps1` (hooks + mode passe, fiche compter-tokens-sessions-vibe) et écrits par la session dans `mesures.md` — on ne demande plus rien à Marius. Le compteur Vibe (€) reste le relevé occasionnel de Marius, à lui seul, quand il veut un bilan en euros. Pas de cible chiffrée a priori : on mesure pour comprendre et arbitrer, jamais pour se punir.
-- **Où vivent les mesures** : dans la mémoire. Un fichier `mesures.md` par projet + un `mesures.md` global à la racine du coffre (structure : section 5).
+- **Où vivent les mesures** : dans la mémoire. Un fichier `mesures.md` par projet + un `mesures.md` global (`wiki\mesures.md`, structure : section 5).
 - **Chaque ligne de mesure** (amendement 1/12) : date, action, tokens in, tokens out, durée min, preuve (sid + commits/merge). La mesure déclare, git vérifie (leçon ㉑).
 - **Pas de journal séparé** : l'historique git + les fichiers de mesures suffisent.
 - **Bilan à la demande** : quand Marius veut relire les coûts et arbitrer, sans rythme imposé.
