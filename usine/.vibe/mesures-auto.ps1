@@ -194,7 +194,7 @@ if ($Event -eq 'turn') {
 if ($Event -eq 'end') {
     # session_end : ne survient qu'a la fermeture manuelle. Garde pour la trace.
     $u = Get-UsageMax $tpx
-    Add-Content -Path $log -Value "$stamp END sid=$sid durea_min=$(Get-DureeMin $sid $tpx) in=$($u.in) out=$($u.out) raw=$(Cut $u.raw 300)"
+    Add-Content -Path $log -Value "$stamp END sid=$sid duree_min=$(Get-DureeMin $sid $tpx) in=$($u.in) out=$($u.out) raw=$(Cut $u.raw 300)"
     exit 0
 }
 
