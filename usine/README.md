@@ -15,7 +15,7 @@ Le script crée : le repo git du projet (branches `main` + `dev`), le `.vibe` de
 ## Le cycle d'un logiciel (CDC section 3)
 
 1. **Session dédiée** ouverte sur le dossier du projet → `/cadrage` → conversation + maquettes + éléments numérotés F1, F2... → Marius dit « cadré ».
-2. **Session NEUVE** → `/construire` : le Bâtisseur code tout, s'auto-teste (agent-desktop / agent-browser), joue la CI ; l'Examinateur révise (PASS / CHANGES, 3 tours max) ; remise au goût.
+2. **Session NEUVE** → `/construire` : la session (architecte) découpe le cadrage en lots (`plan-v<N>.md` dans le vault) ; pour chaque lot trop spécial/ambigu elle engendre l'**Éclaireur** (fiche `wiki\technos\` à preuves exécutées) ; puis le Bâtisseur code tout depuis le cadrage + le plan + les fiches technos des lots, s'auto-teste (agent-desktop / agent-browser), joue la CI ; l'Examinateur révise (PASS / CHANGES, 3 tours max) ; remise au goût.
 3. **Goût humain** : l'app et les maquettes côte à côte ; puis merge manuel `feature` → `dev` par Marius.
 4. **Publier** : `/merge` (dev → main + tag de version + déploiement à la cible du projet).
 
@@ -33,6 +33,7 @@ Session dédiée → `/modif <description>` → le Retoucheur (critères d'élig
 - `batisseur` : construit le logiciel complet, auto-teste, archive ses preuves, met à jour la mémoire.
 - `examinateur` : verdict PASS ou CHANGES, ne code jamais, ne compile jamais dans le wiki.
 - `retoucheur` : la voie rapide `/modif`.
+- `eclaireur` : documente UNE techno/feature inconnue (preuves exécutées uniquement, 10 essais max par obstacle, jamais de secret) et rend une fiche `wiki\technos\` au gabarit avec recommandation GO / voie alternative / ABANDON. Spawné par la session pendant `/construire`, jamais appelé directement.
 
 ## Les commandes (`.vibe/skills/`)
 
@@ -43,6 +44,6 @@ Session dédiée → `/modif <description>` → le Retoucheur (critères d'élig
 Coffre Obsidian : `C:\Users\mariu\Documents\vault`. Deux couches aux rôles stricts, d'après le pattern LLM Wiki de Karpathy :
 
 - `raw\projets\<logiciel>\` : les **sources immuables** (cadrages validés, maquettes, retours de goût de Marius, preuves d'exécution). Écrites une fois, jamais retouchées.
-- `wiki\` : la **synthèse maintenue par les agents** : `index.md` (catalogue, lu en premier), `log.md` (chronologie), hubs de projets, `attentes.md`, `etat.md`, mesures, fiches `connaissances\` et `technos\`. Chaque page cite ses sources.
+- `wiki\` : la **synthèse maintenue par les agents** : `index.md` (catalogue, lu en premier), `log.md` (chronologie), hubs de projets, `attentes.md`, `etat.md`, mesures, fiches `connaissances\` (**réactif** : leçons apprises d'erreurs rencontrées) et `technos\` (**préventif** : doc d'une techno produite par l'Éclaireur avant la construction). Chaque page cite ses sources.
 
 Structure et règles strictes : `.vibe/skills/lire-memoire/SKILL.md` et `.vibe/skills/ecrire-memoire/SKILL.md`.

@@ -40,6 +40,8 @@
 ### Phase 1 — Production (session neuve)
 
 6. L'agent **cadrage+code** relit la mémoire du projet + le dossier de cadrage, puis code le logiciel complet sur une branche **feature**.
+
+**Amendement 6/12 (soir) — l'architecte et l'Éclaireur** : avant d'engendrer le codeur, la session de production découpe le cadrage en **lots** (archivés dans `wiki\projets\<logiciel>\plan-v<N>.md`, ligne au hub + entrée de log) ; pour chaque lot elle se pose la question « assez référencé et connu pour le codeur ? » ; si le lot est trop spécial ou ambigu, elle engendre l'agent **Éclaireur** (profil `.vibe/agents/eclaireur.toml`, pas de plafond fixe : un Éclaireur par lot douteux, les fiches produites dans `technos/` sont réutilisées ensuite) qui rend une fiche `wiki\technos\<sujet>.md` au gabarit (preuves exécutées uniquement, 10 essais max par obstacle, jamais de secret, promesse d'interface, recommandation GO / voie alternative / ABANDON). Le codeur reçoit alors en entrée le cadrage + le plan + le lien de la fiche techno de chaque lot. `connaissances/` reste la couche RÉACTIVE (leçon post-erreur) ; `technos/` est la couche PRÉVENTIVE (doc Éclaireur). Détail dans les skills /construire, lire-memoire, ecrire-memoire.
 7. **Auto-test** : l'agent teste son propre travail. Clics réels, aperçus, vérification visuelle que tout est au bon endroit (agent-desktop pour l'app native, agent-browser pour le web) + tests automatisés / CI.
 8. **Revue** par l'agent **revue** : logique, conformité aux attentes, fidélité aux maquettes élément par élément, avec son propre test UI indépendant.
 9. **Goût humain** de Marius : l'app lancée côte à côte avec les maquettes validées.
@@ -104,8 +106,8 @@ Réécrire l'existant sans justification, changer un comportement, casser un él
         attentes.md     — ce que Marius attend de CE logiciel : éléments numérotés du cadrage, charte, interdits
         etat.md         — l'état VÉRIFIÉ du logiciel : structure, modules, décisions, ce qui existe
         mesures.md      — les mesures de CE projet (section 9)
-    connaissances/      — fiches transverses à preuve, une page atomique par concept
-    technos/            — fiches stack et outillage
+    connaissances/      — fiches transverses RÉACTIVES : leçon d'une erreur rencontrée (problème → preuve → solution), une page atomique par concept
+    technos/            — fiches PRÉVENTIVES : doc d'une techno/feature produite par l'Éclaireur avant la construction (preuves exécutées, recommandation GO/alternative/ABANDON)
     _gabarits/          — gabarits de notes
 ```
 

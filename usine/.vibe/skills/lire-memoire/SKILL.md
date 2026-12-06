@@ -22,12 +22,19 @@ Le projet courant = `wiki\projets\<logiciel>\` (le nom du logiciel = le nom du d
 | Ton besoin | Ce que tu lis ensuite |
 |---|---|
 | Nouveau projet, avant de coder | le hub + `attentes.md` + `etat.md` + TOUTE fiche de `wiki\connaissances\` ou `wiki\technos\` pertinente pour ta stack ou tes dépendances (repérée depuis l'index). |
+| Passe `/construire` (toi = architecte) | le dossier de cadrage dans `raw\projets\<logiciel>\cadrage\` + le hub + `attentes.md` + `etat.md` + le plan de la passe `plan-v<N>.md` + pour chaque lot sa fiche `wiki\technos\` citée + les fiches `wiki\connaissances\` pertinentes. |
+| Tu es le Bâtisseur, avant de coder un lot | la fiche `wiki\technos\` citée dans la ligne `Techno :` du lot (lue AVANT de coder ce lot), puis le cadrage pour les éléments F du lot. |
 | Petite modif | `attentes.md` (attentes + interdits), puis `etat.md` (structure réelle). Le code, ciblé seulement. |
 | Grosse passe ou reprise | le dossier de cadrage dans `raw\projets\<logiciel>\cadrage\` (cadrage de la passe + maquettes validées), puis `attentes.md` + `etat.md`. |
 | Fidélité visuelle | la maquette concernée dans `raw\projets\<logiciel>\cadrage\` (l'app et la maquette se goûtent côte à côte). |
 | Bug, dépendance, piège | la fiche correspondante dans `wiki\connaissances\` (repérée depuis l'index ou la section `## Liens` d'une note). |
 | Question ouverte, discussion | cherche dans l'index une page couvrant le sujet, y compris **(Q&R)**, AVANT toute recherche : la réponse est peut-être déjà prouvée et fichée. |
 | Coûts | `wiki\projets\<logiciel>\mesures.md` ; `wiki\mesures.md` (global) uniquement pour un bilan demandé. |
+
+## Deux dossiers transverses, deux rôles (ne jamais mélanger)
+
+- **`wiki\connaissances\` = RÉACTIF** : une leçon apprise APRÈS une erreur rencontrée (problème → preuve exécutée → solution), écrite par l'agent qui a vécu l'erreur. On la lit quand on retombe sur le sujet.
+- **`wiki\technos\` = PRÉVENTIF** : la doc d'une techno/feature AVANT la construction, produite par l'**Éclaireur** quand un lot du plan est jugé trop spécial ou ambigu pour le Bâtisseur. Le Bâtisseur lit la fiche techno de son lot AVANT de coder ce lot.
 
 ## wiki\ ou raw\ : la règle de détour
 

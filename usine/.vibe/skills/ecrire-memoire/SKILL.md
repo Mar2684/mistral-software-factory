@@ -58,7 +58,7 @@ Une réponse de discussion qui a coûté une vraie recherche et qui se reposera 
 2. Elle est **réutilisable** : la même question se reposera (Marius ou un autre agent).
 3. Elle n'est **pas déjà couverte** par une page existante (sinon : étends la page existante en place, ciblé).
 
-Où (jamais de troisième endroit) : **transverse** (stack, dépendance, pratique, piège) → fiche Q&R `wiki\connaissances\<sujet>.md`, ligne d'index mentionnant **(Q&R)** ; **propre au projet** (décision, rationale, comportement) → ligne ciblée dans `wiki\projets\<logiciel>\etat.md` (section Décisions) ; attente stable → `attentes.md`.
+Où (jamais de troisième endroit) : **transverse** (stack, dépendance, pratique, piège) → fiche Q&R `wiki\connaissances\<sujet>.md`, ligne d'index mentionnant **(Q&R)**. `technos\` n'est PAS un troisième endroit pour les Q&R : il est réservé aux fiches de l'Éclaireur (doc préventive d'une techno) ; une leçon d'erreur ou une Q&R va dans `connaissances\`. **propre au projet** (décision, rationale, comportement) → ligne ciblée dans `wiki\projets\<logiciel>\etat.md` (section Décisions) ; attente stable → `attentes.md`.
 
 INTERDITS sur les Q&R : capturer le dialogue ou le raisonnement intermédiaire (seule la conclusion entre) ; une réponse sans preuve ni date (c'est une opinion, pas une note) ; une Q&R doublonnant une page existante (fusionner) ; dépasser ~80 lignes.
 
@@ -67,8 +67,9 @@ INTERDITS sur les Q&R : capturer le dialogue ou le raisonnement intermédiaire (
 - **Bâtisseur** : `raw\...\cadrage\` au « cadré » ; `wiki\` : `attentes.md` + hub (description + lignes des notes) au « cadré », `etat.md` à la livraison, fiche si apprentissage transverse.
 - **Retoucheur** : `wiki\` : `etat.md` à CHAQUE modif ; `attentes.md` aussi si la modif touche une attente, un interdit ou un élément F ; fiche `connaissances\` si apprentissage transverse ; ses preuves de fix dans `raw\...\preuves\`.
 - **Session /merge** : `wiki\` : `etat.md` (version, tag, chemin de déploiement) + `index.md` + `log.md`.
+- **Éclaireur** (spawné par la session pendant `/construire`, amendement 6/12) : `wiki\technos\<sujet>.md` UNIQUEMENT (fiche techno PRÉVENTIVE, gabarit ci-dessous) + ligne `wiki\index.md` (section Technos) + entrée `wiki\log.md`. Jamais dans le repo du projet, jamais dans `raw\`.
 - **Examinateur** : ne compile JAMAIS dans `wiki\` ; il dépose ses preuves de test dans `raw\...\preuves\` et signale les corrections nécessaires.
-- Interdit d'écrire hors de la section du projet et de `connaissances\` / `technos\` (sauf `wiki\index.md` / `wiki\log.md`, toujours mis à jour).
+- Interdit d'écrire hors de la section du projet et de `connaissances\` (RÉACTIF, post-erreur) / `technos\` (PRÉVENTIF, par l'Éclaireur uniquement) (sauf `wiki\index.md` / `wiki\log.md`, toujours mis à jour).
 
 ## Gabarits
 
@@ -134,3 +135,35 @@ Solution / Réponse (vérifiée le <date>) : ...
 Projets liés : [[wiki/projets/<logiciel>/etat|<logiciel>]] + 1 ligne de contexte
 ## Liens
 ```
+
+### wiki\technos\<sujet>.md (fiche techno, PRÉVENTIVE — produite par l'Éclaireur uniquement)
+
+Une fiche par techno (slug = nom de la techno : `vite.md`, `tauri-v2.md`...). Si une fiche existe déjà sur le sujet : extension ciblée en place, jamais de doublon. Le Bâtisseur lit la fiche de son lot AVANT de coder ce lot. Gabarit canonique : `wiki\_gabarits\fiche-techno.md` dans le coffre.
+
+```
+# <Techno> (<version>) — <ce que ça apporte au lot>
+Date: AAAA-MM-JJ | Type: fiche techno | Projet: <logiciel>
+Provenance : eclaireur, <date>, lot <nom du lot> de [[wiki/projets/<logiciel>/plan-v<N>|plan-v<N>]]
+Sources : URLs (doc officielle d'abord) + versions + date de consultation
+
+## Problème
+Ce que le lot doit obtenir (contexte du projet).
+
+## Preuve
+Commandes EXÉCUTÉES + sorties RÉELLES collées + versions + plateforme. Jamais « devrait permettre ».
+
+## Solution
+Setup / contrat reproductible, étape par étape. Promesse d'interface niveau machine (ex. `choisir_coup(etat: dict) -> str`). Commande « revie canari » à rejouer plus tard pour vérifier que la fiche n'a pas pourri.
+
+## Pièges
+Avec preuves (versions testées, comportements réels constatés).
+
+## Recommandation
+GO / voie alternative / ABANDON — une phrase : ce qui marche, ce qui bloque.
+
+## Voir aussi
+- [[wiki/projets/<logiciel>/<logiciel>|<logiciel>]] (hub du projet)
+- [[fiches liées]]
+```
+
+Règles : preuves exécutées uniquement (10 essais max par obstacle, puis recommandation) ; jamais de secret ; ≤ ~80 lignes (sinon scinder la fiche) ; ingest complet (ligne `wiki\index.md` section Technos + entrée `wiki\log.md`).

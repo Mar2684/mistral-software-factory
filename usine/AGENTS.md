@@ -5,7 +5,7 @@ Ce dossier est un logiciel de la **factory v2** de Marius. Son contexte ne vit p
 ## Mémoire d'abord (avant TOUTE réponse sur ce projet)
 
 1. Lis `C:\Users\mariu\Documents\vault\wiki\index.md` (la carte du coffre), puis les pages ciblées de `wiki\projets\<logiciel>\` selon `.vibe/skills/lire-memoire/SKILL.md`. Le nom du logiciel = le nom du dossier de ce projet.
-2. Toute question sur ce projet se documente d'abord dans la mémoire : attentes (`wiki\projets\<logiciel>\attentes.md`), état vérifié (`etat.md`), chronologie (`wiki\log.md`), fiches transverses (`wiki\connaissances\`), sources immuables (`raw\projets\<logiciel>\`).
+2. Toute question sur ce projet se documente d'abord dans la mémoire : attentes (`wiki\projets\<logiciel>\attentes.md`), état vérifié (`etat.md`), chronologie (`wiki\log.md`), fiches transverses (`wiki\connaissances\` = réactif post-erreur, `wiki\technos\` = préventif par l'Éclaireur), sources immuables (`raw\projets\<logiciel>\`).
 3. La mémoire contredit le code ? La réalité (le code) gagne : signale la dérive et corrige la note selon le protocole.
 
 ## Écrire dans la mémoire
