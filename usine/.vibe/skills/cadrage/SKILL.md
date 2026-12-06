@@ -41,7 +41,7 @@ Cas B (projet existant) : le cartouche déjà écrit dans `attentes.md` PRIME ; 
 ## Au « cadré » (avant de terminer la session)
 
 1. Lis `.vibe/skills/ecrire-memoire/SKILL.md`, puis écris dans la mémoire :
-   - **`raw\projets\<logiciel>\cadrage\`** (source, immuable) : le dossier de cadrage validé de la passe, nommé `<AAAA-MM-JJ>-cadrage-v<N>.md` (v1 à la première passe ; N s'incrémente à chaque passe ; le cadrage précédent n'est JAMAIS écrasé), plus les maquettes validées de la passe à côté.
+   - **`raw\projets\<logiciel>\cadrage\`** (source, immuable) : le dossier de cadrage validé de la passe, nommé `<AAAA-MM-JJ>-cadrage-v<N>.md` (v1 à la première passe ; N s'incrémente à chaque passe ; le cadrage précédent n'est JAMAIS écrasé), plus les maquettes validées de la passe à côté. Le cadrage archivé suit le gabarit `wiki\_gabarits\cadrage-spec.md` (objectif/non-goals, user stories P1..Pn avec scénarios Given/When/Then, FR-xxx en MUST + `[NEEDS CLARIFICATION]`, SC-xxx mesurables, edge cases, cartouche, maquettes liées), inspiré de github/spec-kit ; la numérotation F<N> reste la référence du Bâtisseur et de l'Examinateur.
    - **`wiki\projets\<logiciel>\attentes.md`** : attentes stables + éléments F1... + charte + interdits + cartouche complet, avec `Sources :` pointant le cadrage archivé. **Projet existant : append ciblé uniquement** — les éléments F existants restent intacts, les nouveaux s'ajoutent à la suite (jamais de réécriture).
    - crée `wiki\projets\<logiciel>\etat.md` et `wiki\projets\<logiciel>\mesures.md` s'ils sont absents (gabarits dans ecrire-memoire).
    - le hub gagne une ligne par nouveau fichier de cadrage (ingest complet : hub + `wiki\log.md`).

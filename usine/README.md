@@ -48,3 +48,21 @@ Coffre Obsidian : `C:\Users\mariu\Documents\vault`. Deux couches aux rôles stri
 - `wiki\` : la **synthèse maintenue par les agents** : `index.md` (catalogue, lu en premier), `log.md` (chronologie), hubs de projets, `attentes.md`, `etat.md`, mesures, fiches `connaissances\` (**réactif** : leçons apprises d'erreurs rencontrées) et `technos\` (**préventif** : doc d'une techno produite par l'Éclaireur avant la construction). Chaque page cite ses sources.
 
 Structure et règles strictes : `.vibe/skills/lire-memoire/SKILL.md` et `.vibe/skills/ecrire-memoire/SKILL.md`.
+
+## Le CLI `usine\factory.ps1` (inspiré de specify-cli / github/spec-kit)
+
+Un seul script PowerShell, aucune dépendance. La feature active se lit dans `usine\.factory\active.json` (override `$env:FACTORY_FEATURE`), jamais déduite de la branche git.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 init -Nom "mon-logiciel"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 new mon-slug -Json
+powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 check -RequireCadrage -RequirePlan -Json   # gate des agents, exit 1 si KO
+powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 status -Json
+powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 template cadrage-spec -Json
+```
+
+- `init` : scaffold via `nouveau-logiciel.ps1` (repo git main/dev, `.vibe`, section vault) + `active.json`.
+- `new <slug>` : branche `NNN-<slug>`, `wiki\projets\<logiciel>\plan-v<N>.md` depuis le gabarit, `active.json` mis à jour. `-DryRun` pour prévisualiser.
+- `check` : valide AGENTS.md, TOMLs (quotes `'''` équilibrées), skills, vault, cadrage/plan si requis. **Gate des agents en début de mission.**
+- `status` : feature active, branche, plan, tâches cochées.
+- `template <nom>` : chemin d'un gabarit du vault (`wiki\_gabarits\`).

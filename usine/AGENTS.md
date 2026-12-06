@@ -20,6 +20,8 @@ Si une réponse t'a coûté une vraie recherche (diagnostic, comparatif, explica
 
 `/cadrage` `/construire` `/modif` `/merge` `/audit` — voir `.vibe/skills/`.
 
+CLI : `.\usine\factory.ps1` (`init` / `new` / `check` / `status` / `template`) — `check` en prérequis de toute mission agent (gate), état actif dans `usine\.factory\active.json`.
+
 ## Interdits
 
 Merge sur main ou dev sans décision de Marius ; écrire dans la mémoire hors des règles du skill ; modifier ou supprimer un fichier de `raw\` ; sortir du périmètre du projet ; pendant un test UI agent-desktop : voler le premier plan (`focus-window`, `--headed`) ou laisser la fenêtre testée minimisée.

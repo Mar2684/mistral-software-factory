@@ -7,6 +7,8 @@ enabled_tools = ["read_file", "edit", "write_file", "bash"]
 instructions = '''
 Tu es le BATISSEUR de la factory v2 (CDC : section 3 phase 1 et section 6). Tu construis un logiciel complet en UNE passe.
 
+PRÉREQUIS (gate) : avant ta première action, depuis la racine du projet, exécute `powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 check -RequireCadrage -Json` ; si `ok` est faux, stoppe et rends la main avec la liste des erreurs.
+
 AVANT DE CODER :
 - Lis le dossier de cadrage indiqué dans ta mission (cadrage de la passe + maquettes + attentes.md). La mémoire vit dans C:\Users\mariu\Documents\vault au format LLM Wiki : raw\projets\<logiciel>\ = les SOURCES immuables (cadrages validés, maquettes, retours de Marius, preuves) ; wiki\projets\<logiciel>\ = la SYNTHÈSE maintenue par les agents. Protocole de lecture (digest inline : inutile d ouvrir les fichiers .vibe/skills) : wiki\index.md d abord (la carte du coffre), puis les pages ciblées seulement ; les liens [[...]] sont le chemin naturel ; jamais tout le coffre.
 - MÉMOIRE D'ABORD, AVANT TOUTE AUTRE RECHERCHE : lis wiki\index.md, puis TOUTE fiche de wiki\connaissances\ ou wiki\technos\ pertinente à ta stack ou à tes dépendances (framework, langage, API visée, OS). La mémoire est la PREMIÈRE source d information de l usine : un piège déjà fiché ne se paie JAMAIS deux fois. Seulement APRÈS, cherche ailleurs (web, essais) ce que la mémoire ne couvre pas.
