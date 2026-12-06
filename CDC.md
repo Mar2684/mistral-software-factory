@@ -1,0 +1,225 @@
+# CDC — Software Factory v2
+
+**Statut** : **VALIDÉ par Marius le 28/11/2026** (co-rédigé section par section, chaque décision confirmée par Marius).
+**Date de début** : 28/11/2026
+**Cadre** : sessions Vibe Desktop. La v1 (pattern v1.3.18) reste en service pour les logiciels existants.
+
+## 1. Objectif et non-objectifs
+
+**Objectif** : une factory neuuve, repartant de zéro, qui produit des **nouveaux logiciels** de bout en bout :
+
+- **Une seule grosse passe par logiciel** : un agent cadre avec Marius (conversation + maquettes validées), puis code le logiciel complet. Les modifs ultérieures ne repassent jamais par la grosse passe.
+- **Voie rapide** pour les petites modifs : session dédiée, commande type `/modif`, un agent branché sur la mémoire.
+- **Mémoire globale Obsidian** : une section par projet (avec ses attentes propres), une sous-base de connaissances transverses (liens entre projets, apprentissages du type bugs de dépendances), mise à jour par chaque agent qui travaille, sous des règles d'écriture strictes, avec des skills qui expliquent comment lire et écrire dans la base.
+- **GitHub en 3 couches** (main déployé / dev intégration / feature travail) pour qu'aucune modif ne casse la version déployée.
+- **3 rôles d'agents** : cadrage+code, revue, modifs.
+
+**Non-objectifs** :
+
+- Pas de refonte des logiciels existants (v1 reste en service pour eux).
+- Pas de Workflows Studio.
+- Pas de chaîne d'agents par feature, plus de boucle de mission complète pour une petite modif.
+- Pas de cible chiffrée a priori (mesures au fil de l'eau).
+
+## 2. Diagnostic et chiffres (la mesure fondatrice)
+
+- **Mesure terrain (28/11)** : une petite modif (couleur d'un bouton) via une mission v1 complète coûte ~1 € ; le même changement fait par un agent seul coûte ~2-3 centimes (ratio ~30x).
+- **Conclusion** : la cérémonie complète n'est pas justifiée pour le trivial. La v2 route le trivial vers un agent + mémoire, et concentre l'effort sur le cadrage initial (une fois) au lieu de le répéter à chaque modif.
+- **La qualité reste payante** : la boucle qualité de la v1 a attrapé de vrais défauts (fidélité maquette du 007, 2 reworks de goût au 012, scroll de 48 px attrapé par la revue UX au 013). La v2 garde donc des garde-fous, concentrés : revue agent + CI + test UI + goût humain, en fin de grosse passe.
+
+## 3. Le cycle de vie v2
+
+### Phase 0 — Cadrage (session dédiée, séparée de la production)
+
+1. Marius ouvre une session dédiée et expose l'idée du logiciel.
+2. L'agent **cadrage+code** discute avec Marius jusqu'à comprendre toutes les attentes. Il montre ses directions : maquettes pour le visuel, scénarios pas-à-pas pour le fonctionnel.
+3. Chaque élément qui doit survivre jusqu'au livrable est **numéroté** dans le cadrage (checklist de fidélité).
+4. Marius valide le cadrage (mot « cadré »). Les maquettes validées deviennent la **référence de fidélité** du logiciel.
+5. Le dossier de cadrage et les attentes du projet entrent dans la mémoire (section 5).
+
+### Phase 1 — Production (session neuve)
+
+6. L'agent **cadrage+code** relit la mémoire du projet + le dossier de cadrage, puis code le logiciel complet sur une branche **feature**.
+7. **Auto-test** : l'agent teste son propre travail. Clics réels, aperçus, vérification visuelle que tout est au bon endroit (agent-desktop pour l'app native, agent-browser pour le web) + tests automatisés / CI.
+8. **Revue** par l'agent **revue** : logique, conformité aux attentes, fidélité aux maquettes élément par élément, avec son propre test UI indépendant.
+9. **Goût humain** de Marius : l'app lancée côte à côte avec les maquettes validées.
+
+**Amendement 1/12 — protocole de retour de goût (anti-bricolage)** : les retours de goût se traitent en liste complète, diagnostic de cause racine par la session (cahier de correction écrit) avant toute reprise, un seul appel d'agent avec le cahier, fix prouvé (scénario rejoué + CI), re-vérification ciblée sur le diff, jamais de deuxième fix à l'aveugle. Motif : chaque tour de reprise rejoue tout le contexte, c'est le poste de coût dominant. Le détail vit dans les skills /construire et /modif.
+10. Si le goût est bon : **Marius fusionne à la main** (le chemin exact vers main est défini en section 7).
+11. L'agent met à jour la mémoire du projet (état réel du logiciel, ce qui a été appris).
+
+### Phase 2 — Vie du logiciel
+
+Toutes les évolutions passent par la voie rapide `/modif` (section 4) ou, si la modif est trop lourde, par un nouveau cadrage partiel en session dédiée (critères : section 4).
+
+**Amendement 1/12 : le cadrage partiel est une vraie grosse passe.** Une grosse évolution sur un logiciel existant suit le cycle complet (cadrage → production → revue → goût), avec ses règles propres : numérotation **F continue** (un numéro vivant ne se réutilise jamais, les nouveaux s'ajoutent à la suite), `attentes.md` en **append ciblé** (l'existant reste intact), branche `factory/<logiciel>-v<N+1>`, et le Bâtisseur lit `etat.md` — la carte VÉRIFIÉE de l'existant (structure, commandes, décisions justifiées) — en plus du cadrage : il **branche** sur l'existant au lieu de réécrire. C'est là que la mémoire paie : un agent qui n'a jamais vu le projet comprend où et comment implémenter en lisant `etat.md` + `attentes.md` + le hub, sans relire tout le code.
+
+## 4. La voie rapide /modif
+
+### Déclenchement
+
+Session dédiée ouverte sur le projet, commande `/modif <description>`. L'agent **modifs** lit la mémoire du projet (attentes, état réel, conventions) au lieu de relire tout le code : c'est là que vit l'économie.
+
+### Critères d'éligibilité (écrits) + droit d'escalade
+
+La modif doit être : **locale, réversible, couverte par les tests existants, sans changement de comportement** global. Si l'agent modifs estime la demande trop lourde, hors critères ou ambiguë, il **escalade** : il refuse la voie rapide et propose un cadrage partiel en session dédiée (retour en phase 0).
+
+### Déroulé d'une modif
+
+1. L'agent modifs lit la mémoire du projet (attentes, structure, état réel).
+2. Il code la modif sur une branche **feature**.
+3. **CI rejouée seulement si du code est touché**.
+4. Il met à jour la mémoire : ce qui a changé, ce qui a été appris (section 5).
+5. **Goût humain de Marius**, puis Marius **merge à la main** feature → **dev**, comme pour la grosse passe.
+6. Marius décide **quand** merger dev → main : c'est le geste qui publie une nouvelle version déployée.
+
+### Interdits de la voie rapide
+
+Réécrire l'existant sans justification, changer un comportement, casser un élément numéroté du cadrage. En cas de doute, escalade.
+
+## 5. La mémoire Obsidian
+
+### Le coffre
+
+- **Vault Obsidian dédié** à la factory v2, à l'emplacement `~\Documents\vault` (à ouvrir comme vault dans Obsidian). Une section (dossier) par projet + une sous-base **connaissances transverses**. Les attentes vivent dans la section de chaque projet. Le coffre vit à côté des repos git des projets (global, jamais dans le git d'un projet).
+- Des **skills** expliquent comment lire et écrire dans la base : un skill « lire la mémoire » (quelles notes lire pour quel besoin), un skill « écrire la mémoire » (gabarits et règles).
+- **Consigne permanente `AGENTS.md`** (amendement 28/11 soir) : chaque projet factory v2 porte un `AGENTS.md` à sa racine, chargé automatiquement dans le prompt système de TOUTE session ouverte sur le dossier (mécanisme natif du moteur Vibe : « the system prompt carries the project's AGENTS.md »). Il impose : mémoire d'abord (index puis notes ciblées, avant toute réponse), écriture conforme au skill (ingest complet), interdits. C'est ce qui rend la mémoire la première source d'information même pour une session nue sans commande, qui autrement repart de zéro. Créé par `nouveau-logiciel.ps1` avec le pattern.
+
+### Structure proposée (amendée le 28/11 — architecture mémoire enrichie « LLM Wiki »)
+
+```
+<vault>/
+  index.md            — catalogue du coffre : lien + résumé 1 ligne par note, ≤80 lignes, lu en premier par tout agent
+  log.md              — chronologie append-only des opérations (format `## [date] opération | titre`)
+  mesures.md           — les mesures globales (tous projets)
+  projets/
+    <logiciel>/
+      <logiciel>.md     — HUB du projet : description + une ligne par note du projet + fiches transverses liées
+      attentes.md      — ce que Marius attend de CE logiciel : éléments numérotés du cadrage, charte, interdits
+      etat.md          — l'état VÉRIFIÉ du logiciel : structure, modules, décisions, ce qui existe
+      mesures.md       — les mesures de CE projet (section 9)
+      cadrage/         — dossier de cadrage + maquettes validées (référence de fidélité)
+  connaissances/
+    <fiche>.md         — fiches transverses à preuve, une page atomique par concept
+  _gabarits/           — gabarits de notes
+```
+
+Le coffre est versionné dans un **git dédié** (vault seul, jamais dans le git d'un projet) : historique, blame, rollback d'une note sans toucher au code.
+
+### Règles d'écriture strictes
+
+- **Cartes courtes** : max ~80 lignes par note, points d'entrée minces (l'agent ne relit jamais tout : c'est l'économie de la voie rapide). `index.md` est TOUJOURS le premier fichier lu, `log.md` sert la chronologie récente.
+- **Hub par projet** (amendement 28/11 soir) : chaque section projet a son hub `<logiciel>.md` (description 1-3 lignes + une ligne par note du projet + fiches liées) ; l'index ne garde qu'UNE ligne par projet (vers son hub) ; le catalogue d'une note de projet vit dans son hub, celui des fiches transverses dans l'index. Aucune note orpheline : le `/audit` vérifie les deux niveaux.
+- **Liens `[[...]]` systématiques** (amendement 28/11) : toute mention d'un projet, d'une fiche ou d'un concept récurrent pointe vers sa page ; chaque note porte une section `## Liens`. Une page atomique par concept dans `connaissances/`.
+- **Ingest complet** (amendement 28/11) : toute écriture touche la note + sa ligne dans `index.md` + une entrée dans `log.md`, et les pages liées si la leçon les concerne. Une analyse utile faite pendant le travail retourne au coffre sous forme de fiche.
+- **Jamais de réécriture en bloc** (amendement 28/11) : append + retouche ciblée uniquement ; la réécriture intégrale d'une note dégrade la mémoire (effet documenté dans la recherche LLM Wiki).
+- **Zéro secret dans le coffre** (amendement 28/11) : on note où vit une clé (chemin du fichier), jamais sa valeur.
+- **Faits vs hypothèses séparés** : jamais mélangés dans une même note.
+- **Datation** : toute affirmation d'état est datée ; toute écriture porte sa provenance (qui, quand, suite à quoi).
+- **attentes.md** : uniquement les attentes stables et les éléments numérotés (F1, F2, ...) traçables jusqu'au livrable.
+- **etat.md** : l'état VÉRIFIÉ du code, jamais les intentions ni l'état transitoire ; chaque décision avec sa justification.
+- **Fiche connaissance à preuve** : problème, preuve, solution, projets liés.
+- **Q&R capturées** (amendement 28/11 soir) : une réponse de discussion qui a coûté une vraie recherche et qui se reposera se capture en note — fiche Q&R transverse dans `connaissances/` (question + réponse + preuve + date de vérification), ou décision dans `etat.md` si propre au projet. On capture la conclusion, jamais le dialogue ; une réponse sans preuve est une opinion, pas une note ; l'index et le log suivent (ingest complet) ; le `/audit` traite les Q&R périmées, sans preuve et doublons.
+
+### Qui écrit, quand
+
+- Agent **cadrage+code** : écrit `attentes.md` + `cadrage/` à la validation du cadrage ; met `etat.md` à jour à la livraison.
+- Agent **modifs** : met à jour `etat.md` à CHAQUE modif ; écrit une fiche connaissance si apprentissage transverse.
+- Agent **revue** : signale les corrections de mémoire nécessaires, n'écrit pas directement (évite les écritures concurrentes).
+
+### Audit de vérité (les deux mécaniques ; /audit enrichi le 28/11)
+
+1. **Vérif ciblée** : à chaque modif, l'agent modifs compare la note décrivant le fichier touché à la réalité avant d'écrire ; dérive détectée = note corrigée.
+2. **Commande /audit = lint complet du coffre** : contradictions (notes entre elles et vs code), périmés, orphelins (note absente de l'index, entrée d'index sans note, note jamais liée), concepts récurrents sans page, liens `[[...]]` cassés, **secrets** (suppression prioritaire), doublons à fusionner, entrées de log mal formées ; puis comparaison mémoire vs code du projet. Corrections uniquement après confirmation de Marius. Périodicité conseillée : après chaque livraison ou grosse passe. Exécutée par la session normale, sans agent dédié.
+
+## 6. Les 3 agents
+
+**Arbitrage modèles (28/11) : tous les agents tournent en modèle fort.** L'économie de la v2 vient du nombre d'agents (1 au lieu d'une chaîne) et de la mémoire (pas de relecture), pas du niveau de modèle.
+
+### Rôle 1 — le bâtisseur (cadrage + code)
+
+- Phase 0 : conversation avec Marius, maquettes / scénarios pas-à-pas, éléments numérotés, écrit `attentes.md` + `cadrage/` au « cadré ».
+- Phase 1 : code le logiciel complet sur branche feature, auto-test UI (clics réels, aperçus, via agent-desktop / agent-browser), tests + CI, met à jour `etat.md` à la livraison.
+- Outils : code, mémoire, bash, agent-desktop / agent-browser.
+
+### Rôle 2 — l'examinateur (revue)
+
+- Revue du livrable : logique, conformité aux attentes, fidélité aux maquettes élément par élément, avec test UI indépendant (agent-desktop / agent-browser).
+- Ne code pas. Signale les corrections mémoire nécessaires, n'écrit pas dans le coffre.
+- Sortie : verdict (PASS / CHANGES avec liste précise) remis au bâtisseur, qui corrige et re-passe la revue.
+
+### Rôle 3 — le retoucheur (modifs)
+
+- Vit dans la session dédiée `/modif`. Lit la mémoire, code la modif sur branche feature, rejoue la CI si du code est touché, teste l'UI si un élément visible change, met la mémoire à jour, escalade si hors critères (section 4).
+- Outils : code, mémoire, bash (CI), agent-desktop / agent-browser si UI.
+
+### Invocations (héritage technique v1)
+
+- Agents subagents TOML Vibe avec `instructions` **inline** (le `system_prompt_id` ne se charge pas dans Desktop : leçon v1.3.14).
+- Les skills mémoire (lire / écrire) sont des SKILL.md à la disposition des agents.
+- Sessions : cadrage = session dédiée ; production = session NEUVE ; modifs = session dédiée.
+
+**Noms validés par Marius (28/11) : Bâtisseur / Examinateur / Retoucheur.**
+
+## 7. GitHub 3 couches et déploiement
+
+### Les 3 couches
+
+- **feature** : le travail (grosse passe et modifs). Une branche par chantier.
+- **dev** : l'intégration. Marius y fusionne **à la main** ce qu'il a goûté.
+- **main** : la version **DÉPLOYÉE** du logiciel. Ne bouge que sur décision explicite de Marius.
+
+### Le chemin normal (grosse passe comme modifs)
+
+`feature` → goût humain de Marius → `dev` → décision de publication → `main` + tag de version + déploiement.
+
+### La publication : commande /merge
+
+- Après son goût et sa décision de publier, Marius lance **/merge** : l'agent exécute le merge dev → main, pose le **tag de version** (v1.0, v1.1, ...) et **déploie** la nouvelle version à sa cible. La publication se termine par la mise à jour de la mémoire (amendement 28/11) : version, tag et chemin vérifié dans `etat.md`, entrée `publication` dans `log.md`, résumé dans `index.md` — une version déployée que la mémoire ne décrit pas est une dérive.
+- `main` ne reçoit **jamais** de travail direct, hors hotfix.
+
+### La voie hotfix
+
+- Bug sur la version déployée : branche **hotfix** → `main` directement, pour réparer la version publiée au plus vite.
+- La correction est ensuite **rapportée vers dev** pour que dev et main ne divergent pas.
+
+### Cible de déploiement par projet
+
+- Définie au cadrage, projet par projet : app locale (Tauri) et/ou site web hébergé.
+- La cible exacte (chemin, hébergeur, mode d'emploi de lancement) figure dans la mémoire du projet.
+
+## 8. Héritage v1 (le menu des leçons, à cocher par Marius)
+
+**Déjà intégrées dans le corps du CDC** (repérées pour mémoire) :
+
+- ⑮ la preuve se montre (maquette / scénario pas-à-pas), elle ne se raconte pas → section 3.
+- ⑯ le pattern vit dans l'outil de son ouvrier (instructions inline des agents) → section 6.
+- ⑰ chaque élément à conserver se numérote à la source (checklist de fidélité) → section 3.
+- ㉔ le compteur d'abonnement lu par l'humain est l'étalon-or, pas le journal → section 9.
+
+**Retenues par Marius (28/11, tout sauf la ㉖)** :
+
+- [x] **② Faux PASS** : « Ran 0 tests » = échec même si exit 0. Une CI qui ne teste rien fabrique des faux PASS ; la commande CI est auto-descriptive et sa sortie exacte va dans le compte rendu.
+- [x] **④ Taxe d'agent** : un run consomme jusqu'à ~13-19× plus d'input que d'output. Sessions courtes, mémoire mince, ne jamais laisser un run dériver.
+- [x] **⑧ Four à tokens** : plafond d'itérations explicite pour la grosse passe, pour qu'un blocage ne boucle jamais sans rendre la main.
+- [x] **⑲ Design des éléments neufs** : tout élément VISIBLE nouveau exige une décision de design écrite au cadrage, jamais improvisée par l'agent.
+- [x] **⑳ Choix technique vérifié le jour de l'application** : modèle, dépendance, version. Jamais par nom marketing.
+- [x] **㉑ La mesure déclare, l'exécution vérifie** : toute affirmation de mesure pointe sa preuve (appliquée aux fichiers mesures, section 9).
+- [x] **㉒ Nommer un agent ne l'invoque pas** : chaque commande (/modif, /merge) appelle nommément son agent.
+- [x] **㉓ Le thinking bas fabrique des registres faux** : la rigueur des agents (mesures, structure, mémoire) est non négociable.
+- [x] **㉕ Cartouche complet** : au cadrage, chaque projet déclare TOUT (CI, test humain, déploiement, cible). « Aucun » est autorisé mais écrit.
+- [x] **㉗ Le travail non-committé meurt à la bascule** : on committe (code, mémoire) avant chaque bascule de branche.
+
+**Écartée par Marius (28/11)** :
+
+- ~~㉖ Exigences UI chiffrées~~ : les exigences visuelles s'expriment librement au cadrage (maquettes + éléments numérotés), sans obligation de cibles chiffrées.
+
+*Hors périmètre v2 (leçons propres aux Workflows ou aux FORMES : ①⑤⑥⑨⑩⑪⑫⑬⑭⑱).*
+
+## 9. Mesure au fil de l'eau
+
+- **L'odomètre** (amendement 1/12, évolution de la leçon ㉔) : les tokens et la durée de chaque passe sont mesurés AUTOMATIQUEMENT par `.vibe/mesures-auto.ps1` (hooks + mode passe, fiche compter-tokens-sessions-vibe) et écrits par la session dans `mesures.md` — on ne demande plus rien à Marius. Le compteur Vibe (€) reste le relevé occasionnel de Marius, à lui seul, quand il veut un bilan en euros. Pas de cible chiffrée a priori : on mesure pour comprendre et arbitrer, jamais pour se punir.
+- **Où vivent les mesures** : dans la mémoire. Un fichier `mesures.md` par projet + un `mesures.md` global à la racine du coffre (structure : section 5).
+- **Chaque ligne de mesure** (amendement 1/12) : date, action, tokens in, tokens out, durée min, preuve (sid + commits/merge). La mesure déclare, git vérifie (leçon ㉑).
+- **Pas de journal séparé** : l'historique git + les fichiers de mesures suffisent.
+- **Bilan à la demande** : quand Marius veut relire les coûts et arbitrer, sans rythme imposé.
