@@ -1,0 +1,32 @@
+# Mesures automatiques (factory v2, pattern usine — vérifié sur le terrain le 1/12).
+# Les sessions Desktop ne se ferment quasiment jamais : la mesure ne dépend PAS de session_end.
+#   - session_start : horodatage d'ouverture (sert de t0 aux durées de passe).
+#   - post_agent (turn) : usage cumulé vivant à chaque tour.
+#   - session_end : garde pour la trace (fermeture manuelle seulement).
+#   - mode "passe" : la session l'appelle au départ (capture du sid) et en fin de passe
+#     (avec -Sid : total de la passe, orchestrateur + sous-agents).
+# Le compteur Vibe (€) reste un relevé occasionnel de Marius lui-même : aucune UI n'est lisible par les agents.
+
+[[hooks]]
+name = "mesure-debut"
+type = "session_start"
+command = "powershell -NoProfile -ExecutionPolicy Bypass -File .vibe/mesures-auto.ps1 start"
+timeout = 30.0
+strict = false
+description = "Mesures auto : horodater l'ouverture de la session."
+
+[[hooks]]
+name = "mesure-tour"
+type = "post_agent"
+command = "powershell -NoProfile -ExecutionPolicy Bypass -File .vibe/mesures-auto.ps1 turn"
+timeout = 60.0
+strict = false
+description = "Mesures auto : usage cumulé vivant à chaque tour."
+
+[[hooks]]
+name = "mesure-fin"
+type = "session_end"
+command = "powershell -NoProfile -ExecutionPolicy Bypass -File .vibe/mesures-auto.ps1 end"
+timeout = 60.0
+strict = false
+description = "Mesures auto : trace à la fermeture manuelle de la session."
