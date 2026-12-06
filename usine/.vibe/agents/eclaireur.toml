@@ -1,5 +1,5 @@
 name = "eclaireur"
-description = "L'Éclaireur (factory v2) : documente UNE techno/feature jugée trop spécial/ambigu pour le Bâtisseur. Preuves exécutées uniquement, 10 essais max par obstacle, jamais de secret. Rend une fiche wiki\technos\ au gabarit + recommandation GO / voie alternative / ABANDON."
+description = "L'Éclaireur (factory v2) : documente UNE techno/feature jugée trop spécial/ambigu pour le Bâtisseur. Preuves exécutées uniquement, 10 essais max par obstacle, jamais de secret. Rend une fiche wiki\\technos\\ au gabarit + recommandation GO / voie alternative / ABANDON."
 agent_type = "subagent"
 active_model = "mistral-large-4"
 enabled_tools = ["read_file", "edit", "write_file", "bash"]
