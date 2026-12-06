@@ -106,6 +106,8 @@ switch ($Commande) {
             foreach ($a in $agents) {
                 $c = Get-Content $a.FullName -Raw
                 if (([regex]::Matches($c, "'''")).Count % 2 -ne 0) { $errors += "TOML desequilibre (''' impaire) : $($a.Name)" }
+                $body = [regex]::Replace($c, "'''.*?'''", "", "Singleline")
+                if ($body -match '\\(?!\"[\\bfnrtu])') { $errors += "TOML: backslash non echappe dans une chaine basic (hors bloc ''') : $($a.Name)" }
             }
         }
         $skillsDir = Join-Path $vibeDir "skills"
