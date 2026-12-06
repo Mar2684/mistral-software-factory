@@ -25,19 +25,24 @@ Session dédiée → `/modif <description>` → le Retoucheur (critères d'élig
 
 ## Au quotidien
 
-- `/audit` : contrôle mémoire vs code, à la demande de Marius.
-- Mesures : compteur Vibe lu avant/après, une ligne dans `mesures.md` du projet (étalon-or, pas de journal séparé).
+- `/audit` : lint du coffre (contradictions, orphelins, sources, secrets, archivage raw), à la demande de Marius.
+- Mesures : automatiques via `.vibe/mesures-auto.ps1` (hooks + mode passe), une ligne dans `wiki\projets\<logiciel>\mesures.md` ; le compteur Vibe (€) reste le relevé occasionnel de Marius.
 
 ## Les agents (`.vibe/agents/`, subagents, modèle fort mistral-large-4)
 
-- `batisseur` : construit le logiciel complet, auto-teste, met à jour la mémoire.
-- `examinateur` : verdict PASS ou CHANGES, ne code jamais.
+- `batisseur` : construit le logiciel complet, auto-teste, archive ses preuves, met à jour la mémoire.
+- `examinateur` : verdict PASS ou CHANGES, ne code jamais, ne compile jamais dans le wiki.
 - `retoucheur` : la voie rapide `/modif`.
 
 ## Les commandes (`.vibe/skills/`)
 
-`/cadrage`, `/construire`, `/modif`, `/merge`, `/audit` (commandes de Marius) + `lire-memoire`, `ecrire-memoire` (gabarits pour les agents).
+`/cadrage`, `/construire`, `/modif`, `/merge`, `/audit` (commandes de Marius) + `lire-memoire`, `ecrire-memoire` (protocoles mémoire pour les agents).
 
-## La mémoire
+## La mémoire (format LLM Wiki)
 
-Coffre Obsidian : `C:\Users\mariu\Documents\vault`. Structure et règles strictes : `.vibe/skills/ecrire-memoire/SKILL.md`. Un projet = une section `projets\<logiciel>\` ; les apprentissages transverses vivent dans `connaissances\`.
+Coffre Obsidian : `C:\Users\mariu\Documents\vault`. Deux couches aux rôles stricts, d'après le pattern LLM Wiki de Karpathy :
+
+- `raw\projets\<logiciel>\` : les **sources immuables** (cadrages validés, maquettes, retours de goût de Marius, preuves d'exécution). Écrites une fois, jamais retouchées.
+- `wiki\` : la **synthèse maintenue par les agents** : `index.md` (catalogue, lu en premier), `log.md` (chronologie), hubs de projets, `attentes.md`, `etat.md`, mesures, fiches `connaissances\` et `technos\`. Chaque page cite ses sources.
+
+Structure et règles strictes : `.vibe/skills/lire-memoire/SKILL.md` et `.vibe/skills/ecrire-memoire/SKILL.md`.

@@ -85,33 +85,40 @@ Réécrire l'existant sans justification, changer un comportement, casser un él
 - Des **skills** expliquent comment lire et écrire dans la base : un skill « lire la mémoire » (quelles notes lire pour quel besoin), un skill « écrire la mémoire » (gabarits et règles).
 - **Consigne permanente `AGENTS.md`** (amendement 28/11 soir) : chaque projet factory v2 porte un `AGENTS.md` à sa racine, chargé automatiquement dans le prompt système de TOUTE session ouverte sur le dossier (mécanisme natif du moteur Vibe : « the system prompt carries the project's AGENTS.md »). Il impose : mémoire d'abord (index puis notes ciblées, avant toute réponse), écriture conforme au skill (ingest complet), interdits. C'est ce qui rend la mémoire la première source d'information même pour une session nue sans commande, qui autrement repart de zéro. Créé par `nouveau-logiciel.ps1` avec le pattern.
 
-### Structure proposée (amendée le 28/11 — architecture mémoire enrichie « LLM Wiki »)
+### Structure (amendée le 6/12 — format LLM Wiki de Karpathy, gist llm-wiki.md)
 
 ```
 <vault>/
-  index.md            — catalogue du coffre : lien + résumé 1 ligne par note, ≤80 lignes, lu en premier par tout agent
-  log.md              — chronologie append-only des opérations (format `## [date] opération | titre`)
-  mesures.md           — les mesures globales (tous projets)
-  projets/
-    <logiciel>/
-      <logiciel>.md     — HUB du projet : description + une ligne par note du projet + fiches transverses liées
-      attentes.md      — ce que Marius attend de CE logiciel : éléments numérotés du cadrage, charte, interdits
-      etat.md          — l'état VÉRIFIÉ du logiciel : structure, modules, décisions, ce qui existe
-      mesures.md       — les mesures de CE projet (section 9)
-      cadrage/         — dossier de cadrage + maquettes validées (référence de fidélité)
-  connaissances/
-    <fiche>.md         — fiches transverses à preuve, une page atomique par concept
-  _gabarits/           — gabarits de notes
+  raw/                              — COUCHE SOURCE, immuable : écrite une fois, jamais retouchée
+    projets/<logiciel>/
+      cadrage/    <AAAA-MM-JJ>-cadrage-v<N>.md + maquettes validées (référence de fidélité)
+      retours/    <AAAA-MM-JJ>-retour-gout-<n>.md — retours de goût de Marius, transcription verbatim
+      preuves/    <AAAA-MM-JJ>-<sujet>.<ext> — captures, snapshots, logs, sorties CI
+  wiki/                             — COUCHE WIKI, écrite et maintenue par les agents uniquement
+    index.md            — catalogue : une ligne par page, ≤80 lignes, lu en premier par tout agent
+    log.md              — chronologie append-only des opérations (format `## [date] opération | titre`)
+    mesures.md          — les mesures globales (tous projets)
+    projets/
+      <logiciel>/
+        <logiciel>.md   — HUB du projet : description + une ligne par note du projet + fiches transverses liées
+        attentes.md     — ce que Marius attend de CE logiciel : éléments numérotés du cadrage, charte, interdits
+        etat.md         — l'état VÉRIFIÉ du logiciel : structure, modules, décisions, ce qui existe
+        mesures.md      — les mesures de CE projet (section 9)
+    connaissances/      — fiches transverses à preuve, une page atomique par concept
+    technos/            — fiches stack et outillage
+    _gabarits/          — gabarits de notes
 ```
+
+Amendement 6/12 : les sources s'archivent dans `raw\` au moment de leur arrivée (cadrage validé au « cadré », retour de goût transcrit verbatim, preuve d'exécution au moment de la produire), puis ne se retouchent jamais ; chaque page wiki cite ses sources (`Sources : [[...]]`) ; une nouvelle écriture qui dément une page ajoute un callout `> [!warning] Contradiction` sous la ligne caduque, rien ne s'efface. Le coffre reste versionné dans son git dédié.
 
 Le coffre est versionné dans un **git dédié** (vault seul, jamais dans le git d'un projet) : historique, blame, rollback d'une note sans toucher au code.
 
 ### Règles d'écriture strictes
 
-- **Cartes courtes** : max ~80 lignes par note, points d'entrée minces (l'agent ne relit jamais tout : c'est l'économie de la voie rapide). `index.md` est TOUJOURS le premier fichier lu, `log.md` sert la chronologie récente.
+- **Cartes courtes** : max ~80 lignes par note, points d'entrée minces (l'agent ne relit jamais tout : c'est l'économie de la voie rapide). `wiki\index.md` est TOUJOURS le premier fichier lu, `wiki\log.md` sert la chronologie récente.
 - **Hub par projet** (amendement 28/11 soir) : chaque section projet a son hub `<logiciel>.md` (description 1-3 lignes + une ligne par note du projet + fiches liées) ; l'index ne garde qu'UNE ligne par projet (vers son hub) ; le catalogue d'une note de projet vit dans son hub, celui des fiches transverses dans l'index. Aucune note orpheline : le `/audit` vérifie les deux niveaux.
 - **Liens `[[...]]` systématiques** (amendement 28/11) : toute mention d'un projet, d'une fiche ou d'un concept récurrent pointe vers sa page ; chaque note porte une section `## Liens`. Une page atomique par concept dans `connaissances/`.
-- **Ingest complet** (amendement 28/11) : toute écriture touche la note + sa ligne dans `index.md` + une entrée dans `log.md`, et les pages liées si la leçon les concerne. Une analyse utile faite pendant le travail retourne au coffre sous forme de fiche.
+- **Ingest complet** (amendés 28/11 et 6/12) : toute écriture archive d'abord sa source dans `raw\` (cadrage validé, retour de goût, preuve d'exécution), puis touche la page wiki + sa ligne dans `wiki\index.md` (ou son hub) + une entrée dans `wiki\log.md`, et les pages liées si la leçon les concerne. Une analyse utile faite pendant le travail retourne au coffre sous forme de fiche.
 - **Jamais de réécriture en bloc** (amendement 28/11) : append + retouche ciblée uniquement ; la réécriture intégrale d'une note dégrade la mémoire (effet documenté dans la recherche LLM Wiki).
 - **Zéro secret dans le coffre** (amendement 28/11) : on note où vit une clé (chemin du fichier), jamais sa valeur.
 - **Faits vs hypothèses séparés** : jamais mélangés dans une même note.
@@ -219,7 +226,7 @@ Le coffre est versionné dans un **git dédié** (vault seul, jamais dans le git
 ## 9. Mesure au fil de l'eau
 
 - **L'odomètre** (amendement 1/12, évolution de la leçon ㉔) : les tokens et la durée de chaque passe sont mesurés AUTOMATIQUEMENT par `.vibe/mesures-auto.ps1` (hooks + mode passe, fiche compter-tokens-sessions-vibe) et écrits par la session dans `mesures.md` — on ne demande plus rien à Marius. Le compteur Vibe (€) reste le relevé occasionnel de Marius, à lui seul, quand il veut un bilan en euros. Pas de cible chiffrée a priori : on mesure pour comprendre et arbitrer, jamais pour se punir.
-- **Où vivent les mesures** : dans la mémoire. Un fichier `mesures.md` par projet + un `mesures.md` global à la racine du coffre (structure : section 5).
+- **Où vivent les mesures** : dans la mémoire. Un fichier `mesures.md` par projet + un `mesures.md` global (`wiki\mesures.md`, structure : section 5).
 - **Chaque ligne de mesure** (amendement 1/12) : date, action, tokens in, tokens out, durée min, preuve (sid + commits/merge). La mesure déclare, git vérifie (leçon ㉑).
 - **Pas de journal séparé** : l'historique git + les fichiers de mesures suffisent.
 - **Bilan à la demande** : quand Marius veut relire les coûts et arbitrer, sans rythme imposé.

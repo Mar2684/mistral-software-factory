@@ -1,28 +1,44 @@
 ---
 name: lire-memoire
-description: Lire la mémoire vault de la factory v2 : index d'abord, puis notes ciblées seulement, jamais tout relire.
+description: Lire la mémoire de la factory v2 (format LLM Wiki) : wiki\index.md d'abord, puis les pages ciblées seulement ; les sources immuables vivent dans raw\. Jamais tout relire.
 user-invocable: false
 ---
 
-# Lire la mémoire (factory v2)
+# Lire la mémoire (factory v2 — format LLM Wiki)
 
-La mémoire est le coffre Obsidian `C:\Users\mariu\Documents\vault`. Le projet courant = `projets\<logiciel>\` (le nom du dossier du projet).
+Coffre : `C:\Users\mariu\Documents\vault`. Deux couches, deux rôles, jamais mélangés :
 
-## Protocole de lecture (toujours le même)
+- **`wiki\` = la synthèse**, écrite et maintenue par les agents : c'est ta lecture de travail au quotidien.
+- **`raw\` = les sources**, immuables : cadrages validés, maquettes, retours de goût de Marius, preuves d'exécution. On n'y va que pour vérifier un détail exact ; on ne modifie jamais un fichier raw.
 
-1. **`index.md` d'abord, toujours** : c'est la carte du coffre. Il dit quelle note existe, où, et pourquoi elle t'intéresse. Tu ne lis ensuite QUE les notes ciblées. Un projet = une ligne dans l'index → son hub `projets\<logiciel>\<logiciel>.md` porte la description du projet et la liste de ses notes.
-2. Besoin de chronologie (« qu'est-ce qui s'est passé récemment sur ce projet ? ») : **`log.md`**, en partant du bas (le plus récent).
-3. Puis, selon le besoin (et RIEN de plus) :
-   - **Nouveau projet / avant de coder** : après l'index, lis TOUTE fiche de `connaissances\` pertinente à ta stack ou à tes dépendances (repérée depuis l'index). La mémoire est la première source d'information : un piège déjà fiché ne se paie jamais deux fois ; on ne cherche ailleurs (web, essais) qu'après elle.
-   - **Petite modif** : `attentes.md` (attentes + interdits) puis `etat.md` (structure réelle). C'est tout ; ne lis le code que ciblé.
-   - **Grosse passe / reprise complète** : `cadrage\cadrage.md` + `attentes.md` + `etat.md`.
-   - **Question de fidélité visuelle** : la maquette concernée dans `cadrage\`.
-   - **Problème rencontré** (bug, dépendance, piège) : la fiche correspondante dans `connaissances\` (repérée depuis l'index ou la section `## Liens` d'une note).
-   - **Une question se pose** (discussion, investigation) : cherche dans l'index une fiche, y compris **(Q&R)**, couvrant le sujet AVANT de rechercher : la réponse a peut-être déjà été prouvée et fichée, et sa preuve vaut mieux qu'une re-recherche.
-   - **Mesures** : `mesures.md` du projet ; le `mesures.md` global ne se lit que pour un bilan demandé.
+Le projet courant = `wiki\projets\<logiciel>\` (le nom du logiciel = le nom du dossier du projet).
+
+## Le protocole de lecture (toujours le même, dans cet ordre)
+
+1. **`wiki\index.md` d'abord, TOUJOURS** : le catalogue du coffre, une ligne par page (lien + résumé). Un projet = une ligne, qui pointe vers son hub `wiki\projets\<logiciel>\<logiciel>.md` (description du projet + une ligne par note du projet + fiches liées).
+2. Chronologie (« qu'est-ce qui s'est passé récemment sur ce projet ? ») : **`wiki\log.md`**, en partant du bas (le plus récent est en dernier).
+3. Puis, selon ton besoin, RIEN de plus :
+
+| Ton besoin | Ce que tu lis ensuite |
+|---|---|
+| Nouveau projet, avant de coder | le hub + `attentes.md` + `etat.md` + TOUTE fiche de `wiki\connaissances\` ou `wiki\technos\` pertinente pour ta stack ou tes dépendances (repérée depuis l'index). |
+| Petite modif | `attentes.md` (attentes + interdits), puis `etat.md` (structure réelle). Le code, ciblé seulement. |
+| Grosse passe ou reprise | le dossier de cadrage dans `raw\projets\<logiciel>\cadrage\` (cadrage de la passe + maquettes validées), puis `attentes.md` + `etat.md`. |
+| Fidélité visuelle | la maquette concernée dans `raw\projets\<logiciel>\cadrage\` (l'app et la maquette se goûtent côte à côte). |
+| Bug, dépendance, piège | la fiche correspondante dans `wiki\connaissances\` (repérée depuis l'index ou la section `## Liens` d'une note). |
+| Question ouverte, discussion | cherche dans l'index une page couvrant le sujet, y compris **(Q&R)**, AVANT toute recherche : la réponse est peut-être déjà prouvée et fichée. |
+| Coûts | `wiki\projets\<logiciel>\mesures.md` ; `wiki\mesures.md` (global) uniquement pour un bilan demandé. |
+
+## wiki\ ou raw\ : la règle de détour
+
+- Comprendre, implémenter, discuter : les pages **wiki** (synthèse vérifiée, datée, sources citées).
+- Vérifier un détail exact (le mot de Marius, un pixel d'une maquette, une sortie d'exécution) : le fichier **raw** cité dans la ligne `Sources :` de la page wiki.
+- Une page wiki contredit le code ? **La réalité (le code) gagne** : signale la dérive et corrige la note (selon ecrire-memoire, ingest complet) si tu es le Retoucheur sur le fichier touché.
 
 ## Règles
 
-- Ne JAMAIS lire tout le coffre ni toute la section d'un projet : chaque note fait ~80 lignes max et se lit pour un besoin précis.
-- Les liens `[[...]]` dans une note sont le chemin de lecture naturel : suis-les au lieu de deviner.
-- Une note contredit le code ? La réalité (le code) gagne : signale la dérive, et corrige la note (selon ecrire-memoire, ingest complet : note + index + log) si tu es le Retoucheur sur le fichier touché.
+- La mémoire est TOUJOURS la première source d'information : on ne cherche ailleurs (web, essais) qu'après elle. Un piège déjà fiché ne se paie jamais deux fois.
+- Ne JAMAIS lire tout le coffre ni toute la section d'un projet : chaque page fait ~80 lignes max et se lit pour un besoin précis.
+- Les liens `[[...]]` d'une page sont le chemin de lecture naturel : suis-les au lieu de deviner.
+- `raw\` ne se lit JAMAIS en entier : on ouvre le fichier précis cité, rien d'autre.
+- Une information utile semble absente ? Cherche-la dans le hub, puis dans l'index ; si elle n'existe nulle part, c'est un trou : établis-la, puis écris-la (ecrire-memoire).

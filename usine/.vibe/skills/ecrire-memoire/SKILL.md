@@ -1,92 +1,99 @@
 ---
 name: ecrire-memoire
-description: Gabarits et règles d'écriture de la mémoire vault de la factory v2 (index, log, attentes, état, mesures, fiches connaissance, liens).
+description: Écrire la mémoire de la factory v2 (format LLM Wiki) : archiver les sources dans raw\ (immuable), compiler les pages wiki\ avec citations, ingest complet (page + catalogue + log), gabarits et règles strictes.
 user-invocable: false
 ---
 
-# Écrire la mémoire (factory v2)
+# Écrire la mémoire (factory v2 — format LLM Wiki)
 
-Coffre : `C:\Users\mariu\Documents\vault`. Section du projet : `projets\<logiciel>\`. Transverse : `connaissances\`.
-Pages d'entrée du coffre : `index.md` (catalogue) et `log.md` (chronologie append-only).
+Coffre : `C:\Users\mariu\Documents\vault`. Deux gestes, dans cet ordre : **ARCHIVER** la source dans `raw\`, **COMPILER** la synthèse dans `wiki\`. Toute action qui change la réalité (cadrage validé, retour de goût, livraison, modif, publication, apprentissage) se termine par son écriture ici : une passe n'est PAS close avant.
 
-## Règles strictes (toutes les notes)
+## 1. ARCHIVER dans raw\ (couche source, immuable)
 
-- **Max ~80 lignes par note.** Une note qui déborde = deux notes.
-- **Faits et hypothèses jamais mélangés** : section « Faits (vérifiés) » puis « Hypothèses » si besoin.
-- **Datation + provenance** : chaque note porte qui a écrit, quand, suite à quoi.
-- **Liens `[[...]]` systématiques** : toute mention d'un projet, d'une fiche ou d'un concept récurrent pointe vers sa page. Vers un projet : `[[projets\<logiciel>\etat|<logiciel>]]` (dans Obsidian, séparateur `/`). En fin de note, une section `## Liens`.
-- **JAMAIS de réécriture en bloc** d'une note existante : append en bas + retouche ciblée des lignes concernées (la réécriture intégrale dégrade la mémoire, effet documenté). La seule exception : l'entrée correspondante dans `index.md`, qui se met à jour en place.
-- **Aucun secret dans le coffre** : pas de clés API, tokens, mots de passe, même « temporaires ». On note où la clé vit (ex. chemin du fichier), jamais sa valeur.
+`raw\projets\<logiciel>\`, trois sous-dossiers (crée le sous-dossier s'il n'existe pas) :
+
+| Sous-dossier | Contenu | Qui l'écrit, quand | Nommage |
+|---|---|---|---|
+| `cadrage\` | dossier de cadrage validé + maquettes de la passe | le Bâtisseur, au « cadré » | `<AAAA-MM-JJ>-cadrage-v<N>.md` ; maquettes `<nom>.html` |
+| `retours\` | retours de goût de Marius, transcription VERBATIM de sa liste (une liste = un fichier ; rien ajouté, rien interprété) | la session, immédiatement à réception | `<AAAA-MM-JJ>-retour-gout-<n>.md` |
+| `preuves\` | preuves d'exécution : captures, snapshots, logs, sorties CI | l'agent qui produit la preuve (Bâtisseur, Examinateur, session), au moment de la produire | `<AAAA-MM-JJ>-<sujet>.<ext>` |
+
+Règles raw\ :
+
+- Un fichier raw s'écrit UNE FOIS, à son arrivée, puis n'est JAMAIS modifié ni supprimé. Unique exception : un secret y est repéré → suppression immédiate, priorité absolue.
+- Une passe suivante n'écrase rien : `<date>-cadrage-v2.md` s'ajoute à côté de `<date>-cadrage-v1.md`.
+- raw\ ne contient JAMAIS d'analyse ou de synthèse d'agent (elles vivent dans wiki\), de brouillon, ni de secret.
+
+## 2. COMPILER dans wiki\ (couche synthèse, agents uniquement)
+
+Pages d'entrée : `wiki\index.md` (catalogue : une ligne par page, ≤ 80 lignes, entretenu par retouches en place) et `wiki\log.md` (chronologie append-only).
+
+### Règles strictes (toutes les pages wiki)
+
+- **Max ~80 lignes par page.** Une page qui déborde = deux pages.
+- **Faits et hypothèses jamais mélangés** : section « Faits (vérifiés) », puis « Hypothèses » si besoin.
+- **Provenance + Sources** : chaque page commence par `Provenance : <agent>, <date>, <raison>.` puis `Sources : [[liens vers les fichiers raw ou wiki d'origine]]` (séparateur `/` dans les liens). Page compilée sans fichier source : `Sources : observation directe du code, <date>.`
+- **Liens [[...]] systématiques** : toute mention d'un projet, d'une fiche ou d'un concept récurrent pointe vers sa page ; vers un projet : `[[wiki/projets/<logiciel>/etat|<logiciel>]]`. Section `## Liens` en fin de page.
+- **JAMAIS de réécriture en bloc** d'une page existante : append en bas + retouche ciblée des lignes concernées (la réécriture intégrale dégrade la mémoire, effet documenté). Exceptions : les lignes du catalogue (`wiki\index.md`, hub) se retouchent en place.
+- **Contradiction** : une nouvelle écriture dément une page existante ? On n'efface rien : sous la ligne caduque, ajoute `> [!warning] Contradiction (<date>) : [[<fichier raw ou wiki>]] établit <le fait nouveau>. Ligne ci-dessus caduque.` La nouvelle source gagne ; l'historique reste visible.
+- **Aucun secret** : pas de clé API, token, mot de passe, même « temporaire ». On note où la clé vit (chemin du fichier), jamais sa valeur.
 - On ne supprime JAMAIS un élément Fx sans décision écrite de Marius.
 - `etat.md` = état **VÉRIFIÉ** du code (structure, modules, commandes, décisions + justification). Jamais les intentions, jamais l'état transitoire.
-- `attentes.md` = attentes stables de Marius + éléments **F1, F2...** + charte + interdits + cartouche (CI, test humain, cible de déploiement).
+- `attentes.md` = attentes stables de Marius + éléments **F1, F2...** + charte + interdits + cartouche (CI, test humain, cible de déploiement, test UI).
 
-## Ingest complet (le cœur de la mémoire)
+### L'ingest complet (toute écriture déclenche TOUJOURS ces 4 actions)
 
-Toute écriture dans le coffre déclenche TOUJOURS les 3 actions :
+1. **La ou les pages** concernées (gabarits ci-dessous), avec leur ligne `Sources :`.
+2. **Le catalogue au bon niveau** : page d'un PROJET → ligne `[[lien]] : résumé une ligne` dans son hub `wiki\projets\<logiciel>\<logiciel>.md` ; fiche transverse, Q&R, page globale → ligne dans `wiki\index.md`. Retouche en place si le résumé a changé.
+3. **`wiki\log.md`** : entrée en bas, `## [AAAA-MM-JJ] opération | titre` + 2 à 5 puces de faits.
+4. **Les pages liées** si la leçon les concerne (sections `## Liens`, `## Projets liés`, `## Liens transverses` du hub).
 
-1. **La note elle-même** (gabarit ci-dessous).
-2. **Le catalogue, au bon niveau** : note d'un PROJET → ligne `[[lien]] : résumé une ligne` dans son hub `projets\<logiciel>\<logiciel>.md` ; fiche transverse, Q&R, page globale → ligne dans `index.md`. Retouche en place si le résumé a changé.
-3. **`log.md`** : ajouter en bas une entrée `## [AAAA-MM-JJ] opération | titre` + 2 à 5 puces de faits.
+Une analyse utile faite pendant le travail (benchmark, diagnostic, comparatif) retourne au coffre sous forme de page, pas seulement dans la conversation.
 
-Chaque section projet a son **hub** `projets\<logiciel>\<logiciel>.md` (créé par `nouveau-logiciel.ps1`) : description du projet + une ligne par note du projet + fiches transverses liées. La description est complétée au « cadré » et tenue à la livraison ; toute nouvelle note du projet y gagne sa ligne. L'`index.md` ne garde qu'UNE ligne par projet (lien vers le hub) : c'est ce qui le maintient ≤ 80 lignes quel que soit leur nombre.
+### Les Q&R (fiches question/réponse)
 
-Une leçon qui touche d'autres pages (ex. une fiche transverse apprise pendant une modif de bookSearch) mets aussi à jour la section `## Liens` / `## Projets liés` des pages concernées. Une analyse utile faite pendant le travail (benchmark, diagnostic, comparatif) retourne au coffre sous forme de fiche, pas seulement dans la conversation.
+Une réponse de discussion qui a coûté une vraie recherche et qui se reposera se capture COMME UNE NOTE. Éligibilité (les 3, sinon on ne capture rien) :
 
-## Fiches question/réponse (Q&R)
-
-Une réponse de discussion qui a coûté une vraie recherche et qui se reposera se capture COMME UNE NOTE, pas comme un souvenir de conversation. Éligibilité (les 3, sinon on ne capture rien) :
-
-1. La réponse a coûté une **recherche ou une vérification réelle** (pas une opinion, pas une lecture de note existante).
+1. La réponse a coûté une **recherche ou une vérification réelle** (pas une opinion, pas une lecture de page existante).
 2. Elle est **réutilisable** : la même question se reposera (Marius ou un autre agent).
-3. Elle n'est **pas déjà couverte** par une note existante (sinon : étends la note existante en place, ciblé).
+3. Elle n'est **pas déjà couverte** par une page existante (sinon : étends la page existante en place, ciblé).
 
-Où (jamais de troisième endroit) :
-- **Transverse** (stack, dépendance, pratique, piège) → fiche Q&R `connaissances\<sujet>.md`, ligne d'index mentionnant **(Q&R)**.
-- **Propre au projet** (décision, rationale, comportement) → ligne ciblée dans `projets\<logiciel>\etat.md` (section Décisions) ; attente stable → `attentes.md`.
+Où (jamais de troisième endroit) : **transverse** (stack, dépendance, pratique, piège) → fiche Q&R `wiki\connaissances\<sujet>.md`, ligne d'index mentionnant **(Q&R)** ; **propre au projet** (décision, rationale, comportement) → ligne ciblée dans `wiki\projets\<logiciel>\etat.md` (section Décisions) ; attente stable → `attentes.md`.
 
-Gabarit fiche Q&R :
+INTERDITS sur les Q&R : capturer le dialogue ou le raisonnement intermédiaire (seule la conclusion entre) ; une réponse sans preuve ni date (c'est une opinion, pas une note) ; une Q&R doublonnant une page existante (fusionner) ; dépasser ~80 lignes.
 
-```
-# <sujet> (Q&R)
-Provenance : session de discussion, <date>, question de Marius.
-Question : <la question, dans les mots du demandeur>
-Réponse (vérifiée le <date>, preuve : <fichier, commit, mesure, doc>) : <la conclusion propre et utile>
-Liens : [[pages liées]]
-```
+### Qui écrit quoi
 
-INTERDITS sur les Q&R : capturer le dialogue ou le raisonnement intermédiaire (seule la conclusion entre) ; une réponse sans preuve ni date (c'est une opinion, pas une note) ; une Q&R qui double une note existante (fusionner) ; dépasser ~80 lignes (un sujet qui déborde = une fiche de fond séparée).
-
-## Qui écrit quoi
-
-- **Bâtisseur** : `attentes.md` + `cadrage\` au « cadré » ; hub (Description + lignes des notes) au « cadré » puis tenu à la livraison ; `etat.md` à la livraison.
-- **Retoucheur** : `etat.md` à CHAQUE modif ; `attentes.md` aussi si la modif touche une attente, un interdit ou un élément F ; fiche `connaissances\` si apprentissage transverse.
-- **Session `/merge`** : à chaque publication — `etat.md` (version, tag, chemin de déploiement) + `log.md` + `index.md`.
-- **Examinateur** : n'écrit jamais ; il signale les corrections nécessaires.
-- Interdit d'écrire hors de la section du projet et de `connaissances\` (sauf `index.md`/`log.md`, toujours mis à jour).
+- **Bâtisseur** : `raw\...\cadrage\` au « cadré » ; `wiki\` : `attentes.md` + hub (description + lignes des notes) au « cadré », `etat.md` à la livraison, fiche si apprentissage transverse.
+- **Retoucheur** : `wiki\` : `etat.md` à CHAQUE modif ; `attentes.md` aussi si la modif touche une attente, un interdit ou un élément F ; fiche `connaissances\` si apprentissage transverse ; ses preuves de fix dans `raw\...\preuves\`.
+- **Session /merge** : `wiki\` : `etat.md` (version, tag, chemin de déploiement) + `index.md` + `log.md`.
+- **Examinateur** : ne compile JAMAIS dans `wiki\` ; il dépose ses preuves de test dans `raw\...\preuves\` et signale les corrections nécessaires.
+- Interdit d'écrire hors de la section du projet et de `connaissances\` / `technos\` (sauf `wiki\index.md` / `wiki\log.md`, toujours mis à jour).
 
 ## Gabarits
 
-### projets\<logiciel>\<logiciel>.md (hub du projet)
+### wiki\projets\<logiciel>\<logiciel>.md (hub du projet)
 
 ```
 # <logiciel>
 Provenance : install, <date> ; description tenue au cadrage et à la livraison.
+Sources : [[raw/projets/<logiciel>/cadrage/<fichier>|cadrage vN]].
 ## Description (1-3 lignes : ce que c'est, stack, statut)
 ## Notes du projet
-- [[projets\<logiciel>\attentes|attentes]] : résumé
-- [[projets\<logiciel>\etat|état réel]] : résumé
-- [[projets\<logiciel>\mesures|mesures]] : résumé
-- [[projets\<logiciel>\cadrage\cadrage|cadrage]] : résumé (+ maquettes)
+- [[wiki/projets/<logiciel>/attentes|attentes]] : résumé
+- [[wiki/projets/<logiciel>/etat|état réel]] : résumé
+- [[wiki/projets/<logiciel>/mesures|mesures]] : résumé
+- [[raw/projets/<logiciel>/cadrage/<date>-cadrage-v1|cadrage v1]] : résumé (+ maquettes)
 ## Liens transverses
 - [[fiches liées]]
 ```
 
-### projets\<logiciel>\attentes.md
+### wiki\projets\<logiciel>\attentes.md
 
 ```
 # <logiciel> — attentes
 Provenance : <agent>, <date>, <raison>.
+Sources : [[raw/projets/<logiciel>/cadrage/<fichier>|cadrage vN]].
 ## Faits (vérifiés)
 ## Éléments de fidélité (F1, F2, ... validés par Marius)
 ## Charte / interdits
@@ -95,18 +102,19 @@ Provenance : <agent>, <date>, <raison>.
 ## Liens
 ```
 
-### projets\<logiciel>\etat.md
+### wiki\projets\<logiciel>\etat.md
 
 ```
 # <logiciel> — état réel
 Provenance : <agent>, <date>, <raison>.
+Sources : observation directe du code, <date>.
 ## Structure (dossiers, modules, où vit quoi)
 ## Commandes (installer, lancer, tester)
 ## Décisions prises (et pourquoi)
 ## Liens
 ```
 
-### projets\<logiciel>\mesures.md (et vault\mesures.md global)
+### wiki\projets\<logiciel>\mesures.md (et wiki\mesures.md global)
 
 ```
 | date | action | tokens in | tokens out | durée min | preuve (sid + commits/merge) |
@@ -114,13 +122,15 @@ Provenance : <agent>, <date>, <raison>.
 
 Amendement 1/12 : la ligne est écrite par la session depuis `mesures-auto.ps1` (tokens + durée AUTOMATIQUES, « passe » au départ puis « passe -Sid » en fin) ; on ne demande PLUS le compteur Vibe à Marius (les € restent son relevé occasionnel). Les anciennes lignes « compteur avant/après » restent telles quelles (historique) ; l'en-tête se retouche en place au premier ajout au nouveau format.
 
-### connaissances\<sujet>.md
+### wiki\connaissances\<sujet>.md (fiche ou Q&R)
 
 ```
-# <sujet>
-Provenance : <agent>, <date>.
-Problème : ...
+# <sujet> (Q&R si c'est une réponse capturée)
+Provenance : <agent>, <date>. (Q&R : session de discussion, question de Marius.)
+Sources : [[raw/projets/<logiciel>/preuves/<fichier>|preuve]] ou : preuve exécutée <description>, <date>.
+Problème / Question : ...
 Preuve : <sortie exécutée réelle, jamais une opinion>
-Solution : ...
-Projets liés : [[projets\<logiciel>\etat|<logiciel>]] + 1 ligne de contexte
+Solution / Réponse (vérifiée le <date>) : ...
+Projets liés : [[wiki/projets/<logiciel>/etat|<logiciel>]] + 1 ligne de contexte
+## Liens
 ```
