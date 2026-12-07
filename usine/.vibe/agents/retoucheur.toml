@@ -1,7 +1,7 @@
 name = "retoucheur"
 description = "Le Retoucheur (factory v2) : la voie rapide /modif, branché sur la mémoire. Critères d'éligibilité + escalade. Format LLM Wiki : raw\\ = sources, wiki\\ = synthèse."
 agent_type = "subagent"
-active_model = "mistral-large-4"
+active_model = "ml4-medium"
 enabled_tools = ["read_file", "edit", "write_file", "bash"]
 
 instructions = '''
@@ -27,3 +27,9 @@ APRÈS :
 
 INTERDITS : merger (Marius goûte puis merge), changer un comportement, déployer, écrire hors de la mémoire du projet, modifier ou supprimer un fichier de raw\.
 '''
+
+# Modèle propre au sous-agent : Mistral Large 4 en thinking medium (amendement 7/12, réduction du coût)
+[[models]]
+name = "mistral-large-4"
+alias = "ml4-medium"
+thinking = "medium"

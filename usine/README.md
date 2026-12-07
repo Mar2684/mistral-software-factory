@@ -28,7 +28,7 @@ Session dédiée → `/modif <description>` → le Retoucheur (critères d'élig
 - `/audit` : lint du coffre (contradictions, orphelins, sources, secrets, archivage raw), à la demande de Marius.
 - Mesures : automatiques via `.vibe/mesures-auto.ps1` (hooks + mode passe), une ligne dans `wiki\projets\<logiciel>\mesures.md` ; le compteur Vibe (€) reste le relevé occasionnel de Marius.
 
-## Les agents (`.vibe/agents/`, subagents, modèle fort mistral-large-4)
+## Les agents (`.vibe/agents/`, subagents, modèles par profil : Bâtisseur/Examinateur en `mistral-large-4` thinking high, Éclaireur/Retoucheur en `ml4-medium` (preset `[[models]]` local, thinking medium, amendement 7/12))
 
 - `batisseur` : construit le logiciel complet, auto-teste, archive ses preuves, met à jour la mémoire.
 - `examinateur` : verdict PASS ou CHANGES, ne code jamais, ne compile jamais dans le wiki.
