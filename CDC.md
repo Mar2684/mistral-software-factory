@@ -149,6 +149,8 @@ Le coffre est versionné dans un **git dédié** (vault seul, jamais dans le git
 
 **Arbitrage modèles (28/11) : tous les agents tournent en modèle fort.** L'économie de la v2 vient du nombre d'agents (1 au lieu d'une chaîne) et de la mémoire (pas de relecture), pas du niveau de modèle.
 
+**Amendement 7/12 — politique modèles par agent (coût)** : remplace l'arbitrage 28/11 pour deux profils. Le Bâtisseur et l'Examinateur restent en modèle fort (`mistral-large-4`, thinking high par défaut). L'Éclaireur et le Retoucheur tournent en `mistral-large-4` avec `thinking = "medium"`, via un preset `[[models]]` local (alias `ml4-medium`) dans leur TOML de `.vibe/agents/` — l'Éclaireur ne produit qu'une fiche techno (aucun code livré), le Retoucheur ne fait que des petites modifs. `low` est possible dans le TOML pour encore plus d'économie. Le coût en tokens par passe reste mesuré dans `wiki\projets\<logiciel>\mesures.md` (mesures-auto.ps1).
+
 ### Rôle 1 — le bâtisseur (cadrage + code)
 
 - Phase 0 : conversation avec Marius, maquettes / scénarios pas-à-pas, éléments numérotés, écrit `attentes.md` + `cadrage/` au « cadré ».
