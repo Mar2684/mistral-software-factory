@@ -36,6 +36,7 @@ Règles :
 - On modifie tout sur `dev` (ou sur une branche de travail qu'on y fusionne après goût) : jamais de travail direct sur `main`.
 - Exception : une branche `hotfix/*` rejoint `main` directement pour réparer la version déployée, puis la correction est rapportée vers `dev`.
 - Chaque merge `dev` → `main` = une version : un tag `vX.Y` posé au moment du merge, et le fichier `VERSION` à la racine mis à jour.
+- CI verte au commit final avant tout merge `dev` → `main` (« Ran 0 tests » = échec, amendement 8/12).
 
 ## Créer un nouveau logiciel
 
