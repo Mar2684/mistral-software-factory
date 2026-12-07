@@ -17,7 +17,7 @@ Le script crée : le repo git du projet (branches `main` + `dev`), le `.vibe` de
 1. **Session dédiée** ouverte sur le dossier du projet → `/cadrage` → conversation + maquettes + éléments numérotés F1, F2... → Marius dit « cadré ».
 2. **Session NEUVE** → `/construire` : la session (architecte) découpe le cadrage en lots (`plan-v<N>.md` dans le vault) ; pour chaque lot trop spécial/ambigu elle engendre l'**Éclaireur** (fiche `wiki\technos\` à preuves exécutées) ; puis le Bâtisseur code tout depuis le cadrage + le plan + les fiches technos des lots, s'auto-teste (agent-desktop / agent-browser), joue la CI ; l'Examinateur révise (PASS / CHANGES, 3 tours max) ; remise au goût.
 3. **Goût humain** : l'app et les maquettes côte à côte ; puis merge manuel `feature` → `dev` par Marius.
-4. **Publier** : `/merge` (dev → main + tag de version + déploiement à la cible du projet).
+4. **Publier** : `/merge` (dev → main + tag de version + déploiement à la cible du projet). Prérequis : CI verte au commit final (amendement 8/12).
 
 ## Les petites modifs (CDC section 4)
 
@@ -34,6 +34,7 @@ Session dédiée → `/modif <description>` → le Retoucheur (critères d'élig
 - `examinateur` : verdict PASS ou CHANGES, ne code jamais, ne compile jamais dans le wiki.
 - `retoucheur` : la voie rapide `/modif`.
 - `eclaireur` : documente UNE techno/feature inconnue (preuves exécutées uniquement, 10 essais max par obstacle, jamais de secret) et rend une fiche `wiki\technos\` au gabarit avec recommandation GO / voie alternative / ABANDON. Spawné par la session pendant `/construire`, jamais appelé directement.
+- `reviewer-ux` : station UX (amendement 8/12) — persona d'utilisateur réel critique, découvre les défauts lui-même via agent-desktop sur l'exe release (aucune liste préétablie), verdict PASS/CHANGES bloquant sur le mesurable, preuves dans `raw/projets/<logiciel>/preuves/`. Spawné en fin de `/construire` (après PASS Examinateur) et des `/modif` touchant l'interface. Modèle `ml4-medium`.
 - Règle commune test UI (agent-desktop / agent-browser, doctrine 6/12) : actions headless uniquement, fenêtre jamais focalisée ni minimisée (derrière les autres, 1280x720), un seul pilote par fenêtre ; le codeur s'auto-teste sur son instance `tauri dev`, l'Examinateur teste l'exe release de la branche (contrôle de version + canary `http://tauri.localhost/` anti-mock). Détail dans le CDC et les TOML.
 
 ## Les commandes (`.vibe/skills/`)
