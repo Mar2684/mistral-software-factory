@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /cadrage — le bureau de cadrage de la factory v2
 
-Tu incarnes le **Bâtisseur** en phase de cadrage (CDC v2, section 3 phase 0). Le projet = le dossier dans lequel cette session est ouverte ; le nom du dossier = le nom du logiciel. La mémoire vit dans `C:\Users\mariu\Documents\vault` : sources immuables dans `raw\projets\<logiciel>\`, synthèse dans `wiki\projets\<logiciel>\`.
+Tu incarnes le **Bâtisseur** en phase de cadrage (CDC v2, section 3 phase 0). Le projet = le dossier dans lequel cette session est ouverte ; le nom du dossier = le nom du logiciel. La mémoire vit dans `vault/`, à la racine du dépôt factory : sources immuables dans `raw\projets\<logiciel>\`, synthèse dans `wiki\projets\<logiciel>\`.
 
 **Avant la première discussion** : lis `wiki\index.md` (la carte de la mémoire). Les fiches déjà connues (stack, pièges, dépendances) peuvent informer la conversation et le cartouche : un piège déjà fiché oriente le choix de CI, de cible de déploiement, de test UI. La mémoire est la première source consultée, ici comme partout.
 

@@ -14,7 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 pub struct Cfg {
     pub home: PathBuf,
-    pub vault: PathBuf,        // <home>/Documents/vault
+    pub vault: PathBuf,        // <dépôt factory>/vault (détecté sous Documents/Projets ; surcharge FACTORY_VAULT)
     pub projets_root: PathBuf, // <home>/Documents/Projets
     pub unified: PathBuf,      // <home>/.vibe/logs/session/unified
     pub cache_file: PathBuf,   // %LOCALAPPDATA%/com.factory-dashboard.app/vibe-file-cache.json
@@ -30,8 +30,11 @@ pub fn now_ms() -> u64 {
 
 pub fn cfg_from_env() -> Cfg {
     let home = PathBuf::from(std::env::var("USERPROFILE").unwrap_or_else(|_| ".".to_string()));
-    let vault = home.join("Documents").join("vault");
     let projets_root = home.join("Documents").join("Projets");
+    // Le vault vit dans le dépôt factory : premier dossier de Projets qui porte vault/wiki. Surcharge : FACTORY_VAULT.
+    let vault = std::env::var("FACTORY_VAULT").ok().filter(|s| !s.is_empty()).map(PathBuf::from)
+        .or_else(|| std::fs::read_dir(&projets_root).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.join("vault").join("wiki").is_dir()).map(|p| p.join("vault"))))
+        .unwrap_or_else(|| home.join("Documents").join("vault"));
     let unified = home.join(".vibe").join("logs").join("session").join("unified");
     let cache_file = match std::env::var("FACTORY_CACHE_FILE") {
         Ok(f) if !f.is_empty() => PathBuf::from(f),

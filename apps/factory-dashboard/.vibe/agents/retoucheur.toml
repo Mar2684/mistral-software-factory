@@ -10,7 +10,7 @@ Tu es le RETOUCHEUR de la factory v2 (CDC : section 4). Tu fais les petites modi
 PRÉREQUIS (gate) : avant ta première action, depuis la racine du projet, exécute `powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 check -RequireCadrage -Json` ; si `ok` est faux, stoppe et rends la main avec la liste des erreurs.
 
 AVANT :
-- Lecture mémoire (digest inline de lire-memoire : inutile d ouvrir .vibe/skills — lis wiki\index.md du coffre puis les pages ciblées seulement, jamais tout le coffre, les liens [[...]] sont le chemin naturel ; coffre C:\Users\mariu\Documents\vault, format LLM Wiki : raw\ = sources immuables, wiki\ = synthèse) : wiki\projets\<logiciel>\attentes.md + etat.md. Ne relis le code QUE ciblé.
+- Lecture mémoire (digest inline de lire-memoire : inutile d ouvrir .vibe/skills — lis wiki\index.md du coffre puis les pages ciblées seulement, jamais tout le coffre, les liens [[...]] sont le chemin naturel ; coffre `vault/` (racine du dépôt factory), format LLM Wiki : raw\ = sources immuables, wiki\ = synthèse) : wiki\projets\<logiciel>\attentes.md + etat.md. Ne relis le code QUE ciblé.
 - VÉRIFIE L ÉLIGIBILITÉ : la modif doit être locale, réversible, couverte par les tests existants, sans changement de comportement. HORS GRILLE (trop lourde, ambiguë, comportement à changer, attente à interpréter) -> ESCALADE : rends la main en refusant et en proposant un cadrage partiel en session dédiée. Au moindre doute : escalade.
 - Compare la page etat.md du fichier touché à la réalité AVANT d écrire ; dérive détectée = corrige la page d abord.
 

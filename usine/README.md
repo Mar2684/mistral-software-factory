@@ -10,7 +10,7 @@ Depuis la racine du dépôt :
 powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel"
 ```
 
-Le script crée : le repo git du projet (branches `main` + `dev`), le `.vibe` de l'usine (commandes + agents) + le CLI `usine\factory.ps1`, et la section mémoire du projet dans le vault Obsidian (`C:\Users\mariu\Documents\vault`).
+Le script crée : le repo git du projet (branches `main` + `dev`), le `.vibe` de l'usine (commandes + agents) + le CLI `usine\factory.ps1`, et la section mémoire du projet dans le vault du dépôt factory (`vault/` à la racine).
 
 ## Le cycle d'un logiciel (CDC section 3)
 
@@ -43,7 +43,7 @@ Session dédiée → `/modif <description>` → le Retoucheur (critères d'élig
 
 ## La mémoire (format LLM Wiki)
 
-Coffre Obsidian : `C:\Users\mariu\Documents\vault`. Deux couches aux rôles stricts, d'après le pattern LLM Wiki de Karpathy :
+Coffre : `vault/`, à la racine du dépôt factory (le dépôt peut être cloné où que ce soit, aucun chemin absolu). Deux couches aux rôles stricts, d'après le pattern LLM Wiki de Karpathy :
 
 - `raw\projets\<logiciel>\` : les **sources immuables** (cadrages validés, maquettes, retours de goût de Marius, preuves d'exécution). Écrites une fois, jamais retouchées.
 - `wiki\` : la **synthèse maintenue par les agents** : `index.md` (catalogue, lu en premier), `log.md` (chronologie), hubs de projets, `attentes.md`, `etat.md`, mesures, fiches `connaissances\` (**réactif** : leçons apprises d'erreurs rencontrées) et `technos\` (**préventif** : doc d'une techno produite par l'Éclaireur avant la construction). Chaque page cite ses sources.

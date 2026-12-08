@@ -6,7 +6,7 @@ user-invocable: false
 
 # Lire la mémoire (factory v2 — format LLM Wiki)
 
-Coffre : `C:\Users\mariu\Documents\vault`. Deux couches, deux rôles, jamais mélangés :
+Coffre : `vault/`, à la racine du dépôt factory (chemin absolu dans un projet : `usine/.factory/vault.json`). Deux couches, deux rôles, jamais mélangés :
 
 - **`wiki\` = la synthèse**, écrite et maintenue par les agents : c'est ta lecture de travail au quotidien.
 - **`raw\` = les sources**, immuables : cadrages validés, maquettes, retours de goût de Marius, preuves d'exécution. On n'y va que pour vérifier un détail exact ; on ne modifie jamais un fichier raw.

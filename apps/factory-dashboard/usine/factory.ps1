@@ -1,5 +1,6 @@
 # factory.ps1 - CLI de la factory v2 (inspire de specify-cli / github/spec-kit)
 # Un seul script, aucune dependance. L'etat de la feature active vit dans usine\.factory\active.json
+# Le vault vit dans le dépôt factory : vault/ à la racine (dans un projet, chemin absolu lu dans usine/.factory/vault.json ; surcharge facultative : -Vault <chemin>).
 # (override : $env:FACTORY_FEATURE), jamais deduit de la branche git courante.
 # Usage : "init" depuis la racine du DEPOT factory (la ou vit nouveau-logiciel.ps1) ; "new"/"check"/"status"/"template" depuis la racine du projet :
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 init -Nom "mon-logiciel"
@@ -28,7 +29,19 @@ $usine    = $PSScriptRoot
 # .vibe vit a la racine du projet (layout copie par nouveau-logiciel.ps1) ; repli : usine\.vibe dans ce depot
 $vibeDir  = Join-Path $racine ".vibe"
 if (-not (Test-Path $vibeDir)) { $vibeDir = Join-Path $usine ".vibe" }
-if (-not $Vault) { $Vault = Join-Path $env:USERPROFILE "Documents\vault" }
+if (-not $Vault) {
+    $ptrFile = Join-Path $PSScriptRoot ".factory/vault.json"   # pointeur posé par nouveau-logiciel.ps1, non versionné
+    if (Test-Path $ptrFile) { $Vault = (Get-Content $ptrFile -Raw | ConvertFrom-Json).vault }
+    else { $Vault = Join-Path $racine "vault" }   # repli : vault/ à la racine du dépôt courant
+}
+# Bootstrap du squelette : apres un clone frais, seuls les gabarits et .gitkeep sont publies
+if (Test-Path (Join-Path $Vault "wiki\_gabarits")) {
+    foreach ($d in "wiki", "wiki\projets", "wiki\technos", "wiki\connaissances", "raw", "raw\projets") {
+        New-Item -ItemType Directory -Path (Join-Path $Vault $d) -Force | Out-Null
+    }
+    if (-not (Test-Path (Join-Path $Vault "wiki\index.md"))) { Copy-Item (Join-Path $Vault "wiki\_gabarits\index.md") (Join-Path $Vault "wiki\index.md") -ErrorAction SilentlyContinue }
+    if (-not (Test-Path (Join-Path $Vault "wiki\log.md")))   { Copy-Item (Join-Path $Vault "wiki\_gabarits\log.md")   (Join-Path $Vault "wiki\log.md")   -ErrorAction SilentlyContinue }
+}
 $etatDir  = Join-Path $usine ".factory"
 $etatFile = Join-Path $etatDir "active.json"
 
@@ -54,7 +67,6 @@ switch ($Commande) {
         if (-not $Nom) { throw "init exige -Nom <nom-du-logiciel>" }
         $argsInit = @("-Nom", $Nom)
         if ($Chemin) { $argsInit += @("-Chemin", $Chemin) }
-        if ($Vault)  { $argsInit += @("-Vault", $Vault) }
         & (Join-Path $racine "nouveau-logiciel.ps1") @argsInit
         $projRoot = if ($Chemin) { Join-Path $Chemin $Nom } else { Join-Path $env:USERPROFILE "Documents\Projets\$Nom" }
         $script:etatDir  = Join-Path $projRoot "usine\.factory"

@@ -2,13 +2,13 @@
 # Usage : powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel"
 param(
     [Parameter(Mandatory = $true)][string]$Nom,
-    [string]$Chemin = "$env:USERPROFILE\Documents\Projets",
-    [string]$Vault = "$env:USERPROFILE\Documents\vault"
+    [string]$Chemin = "$env:USERPROFILE\Documents\Projets"
 )
 $ErrorActionPreference = "Stop"
 
 $racine = $PSScriptRoot                             # dossier v2 (le script vit a sa racine)
 $usine  = Join-Path $racine "usine"                 # le pattern a copier
+$Vault  = Join-Path $racine "vault"                 # le vault vit dans le dépôt factory, à la racine (relatif, jamais de chemin absolu en dur)
 $projet = Join-Path $Chemin $Nom
 $section = Join-Path $Vault "wiki\projets\$Nom"    # couche synthese du coffre (format LLM Wiki)
 $rawSection = Join-Path $Vault "raw\projets\$Nom"   # couche sources du coffre (immuable)
@@ -17,8 +17,18 @@ if (-not (Test-Path $usine)) { throw "Pattern usine introuvable : $usine" }
 if (Test-Path $projet) { throw "Le dossier projet existe deja : $projet" }
 if (Test-Path $section) { throw "La section memoire wiki existe deja : $section" }
 if (Test-Path $rawSection) { throw "La section memoire raw existe deja : $rawSection" }
-if (-not (Test-Path $Vault)) { throw "Vault introuvable : $Vault (ouvrez Obsidian ou creez le dossier)" }
-if (-not (Test-Path (Join-Path $Vault "wiki"))) { throw "Vault non migre au format LLM Wiki : $Vault\wiki introuvable" }
+if (-not (Test-Path $Vault)) { throw "Vault introuvable : $Vault (le dossier vault/ doit exister à la racine du dépôt factory)" }
+# Bootstrap du squelette : apres un clone frais, seuls les gabarits et .gitkeep sont publies
+foreach ($d in "wiki", "wiki\projets", "wiki\technos", "wiki\connaissances", "raw", "raw\projets") {
+    New-Item -ItemType Directory -Path (Join-Path $Vault $d) -Force | Out-Null
+}
+$gabarits = Join-Path $Vault "wiki\_gabarits"
+if ((Test-Path (Join-Path $gabarits "index.md")) -and -not (Test-Path (Join-Path $Vault "wiki\index.md"))) {
+    Copy-Item (Join-Path $gabarits "index.md") (Join-Path $Vault "wiki\index.md")
+}
+if ((Test-Path (Join-Path $gabarits "log.md")) -and -not (Test-Path (Join-Path $Vault "wiki\log.md"))) {
+    Copy-Item (Join-Path $gabarits "log.md") (Join-Path $Vault "wiki\log.md")
+}
 
 # 1. Le repo du logiciel : main (deploye) + dev (integration)
 New-Item -ItemType Directory -Path $projet | Out-Null
@@ -34,6 +44,9 @@ Copy-Item -Recurse -Path (Join-Path $usine ".vibe") -Destination (Join-Path $pro
 Copy-Item -Path (Join-Path $usine "AGENTS.md") -Destination (Join-Path $projet "AGENTS.md")
 New-Item -ItemType Directory -Path (Join-Path $projet "usine") -Force | Out-Null
 Copy-Item -Path (Join-Path $usine "factory.ps1") -Destination (Join-Path $projet "usine\factory.ps1")
+# 2c. Pointeur vers le vault du dépôt factory (chemin absolu, JAMAIS versionné : usine/.factory est gitignore)
+New-Item -ItemType Directory -Path (Join-Path $projet "usine/.factory") -Force | Out-Null
+[pscustomobject]@{ vault = $Vault; factoryRoot = $racine } | ConvertTo-Json | Set-Content -Path (Join-Path $projet "usine/.factory/vault.json") -Encoding UTF8
 
 # 3. La section memoire du projet dans le vault (format LLM Wiki : raw = sources immuables, wiki = synthese des agents)
 $date = Get-Date -Format "yyyy-MM-dd"

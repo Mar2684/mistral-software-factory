@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Aucun agent dédié : c'est la session qui contrôle, à la demande de Marius (périodicité conseillée : après chaque livraison ou grosse passe, sinon une fois par projet).
 
-## Étape 1 — Lint du coffre (`C:\Users\mariu\Documents\vault`)
+## Étape 1 — Lint du coffre (`vault/`, racine du dépôt factory)
 
 Parcours `wiki\index.md` puis toutes les pages listées, et rapporte en listes séparées :
 

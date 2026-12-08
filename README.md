@@ -42,7 +42,7 @@ Une **factory d'agents IA** (sessions [Vibe](https://mistral.ai)) qui produit de
 | Node.js + npm | front vanilla TS/Vite + CLI Tauri | `node --version`, `npm --version` |
 | Rust (`cargo`, `rustc`) | backend des apps Tauri v2 | `cargo --version` |
 | Un compte Vibe (Mistral) + l'app desktop | les sessions d'agents qui construisent | — |
-| Un **vault** (dossier mémoire) | la mémoire de la factory, hors des repos | release check (section 3) |
+| Le **vault** `vault/` | mémoire à la racine du dépôt (relatif, clonable n'importe où) ; le clone publie le squelette, `index.md`/`log.md` sont créés au premier lancement | `vault/wiki/_gabarits/` existe |
 
 `git` et PowerShell sont obligatoires ; Node/Rust ne servent que pour les projets web/Tauri.
 
@@ -53,15 +53,17 @@ Une **factory d'agents IA** (sessions [Vibe](https://mistral.ai)) qui produit de
 git clone <url-de-ce-depot> "IA Factory"
 cd "IA Factory"
 
-# 2. Créer le vault (mémoire) : structure minimale, ou copie d'un vault existant
-#    vault\wiki\index.md, vault\wiki\log.md, vault\wiki\_gabarits\{cadrage-spec,fiche-techno,plan}.md
-#    vault\wiki\{projets,technos,connaissances}\  et  vault\raw\projets\
+# 2. Le vault est déjà là : le dépôt contient vault/ (architecture de base publiée)
+#    vault\wiki\_gabarits\{index,log,cadrage-spec,fiche-techno,plan}.md
+#    vault\wiki\{projets,technos,connaissances}\  et  vault\raw\projets\  (dossiers vides, .gitkeep)
+#    -> wiki\index.md et wiki\log.md seront créés automatiquement au premier nouveau-logiciel.ps1
+#    Le contenu réel du vault reste local (voir vault\.gitignore), jamais poussé sur GitHub.
 
-# 3. Créer un premier logiciel
-powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel" -Vault "C:\chemin\vers\vault"
+# 3. Créer un premier logiciel (sa section mémoire part dans vault/, à la racine du dépôt)
+powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel"
 ```
 
-`nouveau-logiciel.ps1` crée le repo du logiciel (branches `main` + `dev`), copie le `.vibe` de l'usine (skills + agents + hooks) et le CLI `usine\factory.ps1`, et crée la section mémoire du projet dans le vault.
+`nouveau-logiciel.ps1` crée le repo du logiciel (branches `main` + `dev`), copie le `.vibe` de l'usine (skills + agents + hooks) et le CLI `usine\factory.ps1`, et crée la section mémoire du projet dans le `vault/` du dépôt factory (chemin absolu noté dans `usine/.factory/vault.json`, jamais versionné).
 
 ## 3. Vérifier que tout est à jour avant de publier (release check)
 
@@ -119,6 +121,7 @@ Les petites modifs passent par `/modif` (voie rapide Retoucheur). `/audit` linte
 
 - `raw\projets\<logiciel>\` : **sources immuables** (cadrages validés, maquettes, retours de goût verbatim, preuves d'exécution). Écrit une fois, jamais retouché.
 - `wiki\` : **synthèse maintenue par les agents** : `index.md` (catalogue, lu en premier), `log.md` (chronologie append-only), hubs de projets, `attentes.md`, `etat.md`, `connaissances\` (leçons **réactives** post-erreur), `technos\` (fiches **préventives** de l'Éclaireur). Règles : liens `[[...]]`, pages courtes (~80 lignes max), chaque page cite ses sources, aucun secret dans le vault.
+- Sur GitHub, seul le **squelette** du vault est publié (gabarits + dossiers vides, voir `vault/.gitignore` et `vault/README.md`) : le contenu réel reste local, jamais poussé.
 
 Toute session lit la mémoire **avant** de répondre, et toute action qui change la réalité se termine par sa trace dans la mémoire.
 
@@ -245,7 +248,7 @@ Conseils d'utilisation, enrichis au fur et à mesure :
 
 **Ce que l'app lit** (jamais d'écriture) :
 
-- le vault : `%USERPROFILE%\Documents\vault`
+- le vault : `vault/` à la racine du dépôt factory (détecté sous `Documents/Projets` ; surcharge par la variable d'environnement `FACTORY_VAULT`)
 - les projets : `%USERPROFILE%\Documents\Projets`
 - les logs de sessions Vibe : `%USERPROFILE%\.vibe\logs\session\unified`
 - son propre cache : `%LOCALAPPDATA%\com.factory-dashboard.app\`
