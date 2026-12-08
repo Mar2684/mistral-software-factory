@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capacité par défaut : fenêtre main + commandes core autorisées",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

@@ -1,0 +1,28 @@
+[package]
+name = "factory-dashboard"
+version = "1.0.0"
+edition = "2021"
+description = "factory-dashboard — dashboard temps réel des projets factory (Tauri v2, NSIS)"
+
+[lib]
+name = "factory_dashboard_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# PREMIER plugin du builder : 2e instance = focus + exit 0 avant la webview (évite la panique
+# WebView2 0x800700AA, fiche tauri-v2-webview2-800700AA-lancement)
+tauri-plugin-single-instance = "2"
+# crate core 100 % std (mini-JSON, scan, git CLI, GitHub curl.exe) — F15 AppLocker
+fdcore = { path = "../core" }
+
+# Leviers taille pour viser < 15 Mo (SC-004) : profil allégé prouvé (fiche webview2-bundling)
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

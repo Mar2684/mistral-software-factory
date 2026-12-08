@@ -1,0 +1,29 @@
+{
+  "name": "factory-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "node scripts/build.mjs",
+    "ci": "node scripts/ci.mjs",
+    "test:front": "node tests/run-tests.mjs",
+    "snapshot": "node scripts/gen-snapshot.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@types/dompurify": "^3.0.5",
+    "jsdom": "^31.0.1",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.3"
+  }
+}
