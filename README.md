@@ -110,6 +110,7 @@ Les petites modifs passent par `/modif` (voie rapide Retoucheur). `/audit` linte
 | `/merge` | **release check** + publie `dev` → `main` (CI verte requise, tag, déploiement) |
 | `/audit` | lint du coffre (contradictions, orphelins, secrets, archivage raw) |
 | `lire-memoire` / `ecrire-memoire` | protocoles mémoire pour les agents (lire le vault avant, tracer après) |
+| `design-ui` (chargé par le Bâtisseur, pas une commande) | direction artistique + tokens + anti-slop + QA réelle pour toute interface graphique (d'après Moddingflow/better-design v1.8.0, MIT) |
 
 ## 6. Comment fonctionne la factory
 
@@ -204,7 +205,7 @@ Règles de la boucle qualité : CI verte = prérequis de tout merge `dev` → `m
 | `usine/` | le pattern copié dans chaque projet (voir `usine/README.md`) |
 | `usine/factory.ps1` | CLI du projet (`init` / `new` / `check` / `status` / `template`) |
 | `usine/AGENTS.md` | consignes permanentes chargées dans toute session ouverte sur un projet |
-| `usine/.vibe/skills/` | `/cadrage`, `/construire`, `/modif`, `/merge`, `/audit` + `lire-memoire`, `ecrire-memoire` |
+| `usine/.vibe/skills/` | `/cadrage`, `/construire`, `/modif`, `/merge`, `/audit` + `lire-memoire`, `ecrire-memoire` + `design-ui` (UI, chargé par le Bâtisseur) |
 | `usine/.vibe/agents/` | les 5 TOML d'agents (batisseur, eclaireur, examinateur, retoucheur, reviewer-ux) |
 | `usine/.vibe/hooks.toml` + `mesures-auto.ps1` | télémétrie automatique des passes |
 
