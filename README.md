@@ -16,6 +16,8 @@ Une **factory d'agents IA** (sessions [Vibe](https://mistral.ai)) qui produit de
 7. [FAQ — problèmes rencontrés et points essentiels](#7-faq--problèmes-rencontrés-et-points-essentiels)
 8. [Structure du dépôt](#8-structure-du-dépôt)
 9. [Version et doctrine GitHub](#9-version-et-doctrine-github)
+10. [Recommandations d'utilisation](#10-recommandations-dutilisation)
+11. [factory-dashboard : installer et utiliser](#11-factory-dashboard--installer-et-utiliser)
 
 ---
 
@@ -124,7 +126,7 @@ Toute session lit la mémoire **avant** de répondre, et toute action qui change
 
 ```mermaid
 flowchart LR
-    A[/cadrage/] --> B[plan-vN.md : lots F1..Fn]
+    A["/cadrage/"] --> B[plan-vN.md : lots F1..Fn]
     B --> C{techno inconnue ?}
     C -->|oui| D[Éclaireur : fiche wiki/technos avec preuves]
     C -->|non| E[Bâtisseur : code + auto-test + CI]
@@ -135,7 +137,7 @@ flowchart LR
     G -->|CHANGES| H[UN seul fix : Retoucheur ou Bâtisseur]
     H --> G
     G -->|PASS| I[goût humain]
-    I --> J[/merge/ : release check + dev → main + tag]
+    I --> J["/merge/ : release check + dev → main + tag"]
 ```
 
 ### Les agents (`.vibe/agents/`, sous-agents de la session)
@@ -204,7 +206,7 @@ Règles de la boucle qualité : CI verte = prérequis de tout merge `dev` → `m
 | `usine/` | le pattern copié dans chaque projet (voir `usine/README.md`) |
 | `usine/factory.ps1` | CLI du projet (`init` / `new` / `check` / `status` / `template`) |
 | `usine/AGENTS.md` | consignes permanentes chargées dans toute session ouverte sur un projet |
-| `usine/.vibe/skills/` | `/cadrage`, `/construire`, `/modif`, `/merge`, `/audit` + `lire-memoire`, `ecrire-memoire` |
+| `usine/.vibe/skills/` | `/cadrage`, `/construire`, `/modif`, `/merge`, `/audit` + `lire-memoire`, `ecrire-memoire` + `design-ui` (UI, chargé par le Bâtisseur) |
 | `usine/.vibe/agents/` | les 5 TOML d'agents (batisseur, eclaireur, examinateur, retoucheur, reviewer-ux) |
 | `usine/.vibe/hooks.toml` + `mesures-auto.ps1` | télémétrie automatique des passes |
 
@@ -217,3 +219,40 @@ Règles de la boucle qualité : CI verte = prérequis de tout merge `dev` → `m
 | `main` | la version déployée |
 
 Règles : jamais de travail direct sur `main` ; `hotfix/*` rejoint `main` puis est rapporté vers `dev` ; chaque merge `dev` → `main` = une version (tag `vX.Y` + `VERSION` mis à jour, release check OK) ; CI verte au commit final, toujours.
+
+## 10. Recommandations d'utilisation
+
+Conseils d'utilisation, enrichis au fur et à mesure :
+
+- **Une idée de fonctionnalité pour une future app ?** Si, pendant un cadrage ou une discussion avec un agent, une idée pourrait servir à une app, la référencer tout de suite dans le vault comme techno (fiche `wiki/technos/<sujet>.md`) via le skill `ecrire-memoire`. Mieux vaut une fiche préventive écrite à chaud qu'une techno improvisée plus tard.
+- **Toujours passer par une branche** : `factory.ps1 new <slug>`, jamais de travail direct sur `main` ou `dev`.
+- **Retours de goût en une seule liste complète**, archivée verbatim dans `raw/`, pas éparpillés message par message.
+- **`/audit` après chaque livraison** : lint du vault (contradictions, orphelins, secrets, archivage raw).
+- **Zéro secret dans le vault** : on note l'emplacement d'une clé, jamais sa valeur.
+- **Techno inconnue** : passer par l'Éclaireur (fiche avec preuves exécutées), pas d'improvisation.
+- **Modèles** : `ml4-medium` pour Éclaireur, Retoucheur et Reviewer-UX ; le modèle fort reste réservé au Bâtisseur et à l'Examinateur.
+- **`/merge` ne se saute pas** : le release check précède toute publication, même pour une petite version.
+
+## 11. factory-dashboard : installer et utiliser
+
+**factory-dashboard** supervise la factory depuis une app de bureau (Tauri v2, Windows, **lecture seule** : elle ne modifie jamais le vault ni les repos git).
+
+**Installer**
+
+- Recommandé : l'installeur NSIS `releases/factory-dashboard/factory-dashboard_1.1.0_x64-setup.exe` (double-clic, puis suis l'assistant).
+- Alternative : la version portable `releases/factory-dashboard_1.1.0_x64.exe`, sans installation (depuis un dossier ou une clé USB).
+- Prérequis : Windows 11 avec WebView2 evergreen (préinstallé). Détails : [releases/factory-dashboard/README.md](releases/factory-dashboard/README.md).
+
+**Ce que l'app lit** (jamais d'écriture) :
+
+- le vault : `%USERPROFILE%\Documents\vault`
+- les projets : `%USERPROFILE%\Documents\Projets`
+- les logs de sessions Vibe : `%USERPROFILE%\.vibe\logs\session\unified`
+- son propre cache : `%LOCALAPPDATA%\com.factory-dashboard.app\`
+
+**Utiliser**
+
+- **Vue d'ensemble** : 6 KPI, sessions en cours, goals actifs.
+- **Projets** : une carte cliquable par dossier sous `Documents\Projets`.
+- **Détail d'un projet** : fichiers, graphe git (branches, commits), PR et checks GitHub, coûts en tokens.
+- Une session « factory » est une session Vibe dont le cwd est sous `Documents\Projets`.
