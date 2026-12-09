@@ -13,7 +13,7 @@ Toi, la session : tu es l'orchestrateur. Tu ne codes pas toi-même, tu délègue
 
 0. **Mesure de départ (automatique, ne demande RIEN à Marius)** : exécute `powershell -NoProfile -ExecutionPolicy Bypass -File .vibe/mesures-auto.ps1 passe` et garde le `sid` du JSON rendu : c'est TA session, tu le repasseras à l'étape 10 pour mesurer la passe entière (toi + tes sous-agents). Script absent ou JSON vide : continue sans mesure et note juste l'heure de départ.
 1. Vérifie que le repo est propre (`git status`). Arbre sale : stoppe, demande à Marius de committer (le travail non-committé meurt à la bascule).
-2. Lis la mémoire du projet selon `.vibe/skills/lire-memoire/SKILL.md` (coffre `C:\Users\mariu\Documents\vault`) : le dossier de cadrage dans `raw\projets\<logiciel>\cadrage\` (cadrage de la passe + maquettes validées) + `wiki\projets\<logiciel>\attentes.md` + `wiki\projets\<logiciel>\etat.md`.
+2. Lis la mémoire du projet selon `.vibe/skills/lire-memoire/SKILL.md` (coffre `vault/`, racine du dépôt factory) : le dossier de cadrage dans `raw\projets\<logiciel>\cadrage\` (cadrage de la passe + maquettes validées) + `wiki\projets\<logiciel>\attentes.md` + `wiki\projets\<logiciel>\etat.md`.
 3. **Prépare la passe via le CLI** (depuis la racine du projet) : `powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 new <slug-de-la-passe> -Json` — crée la branche `NNN-<slug>`, le fichier `wiki\projets\<logiciel>\plan-v<N>.md` depuis le gabarit (N = numéro de passe suivant) et met à jour `usine\.factory\active.json`. Fallback sans CLI : branche `factory/<logiciel>-v<N+1>` (v1 à la première passe, puis incrément) et création manuelle du plan.
 
 ## L'architecture de la passe (toi, la session = l'architecte, amendement 6/12)

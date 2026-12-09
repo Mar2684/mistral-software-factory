@@ -1,3 +1,6 @@
 # factory v2 pattern
 usine/.factory/
 .vibe/mesures-auto.log
+.vault-git-archive/
+# sources des apps : dans un dépôt séparé, seuls les binaires releases/ sont publiés ici
+/apps/

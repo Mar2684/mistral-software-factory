@@ -6,7 +6,7 @@ user-invocable: false
 
 # Écrire la mémoire (factory v2 — format LLM Wiki)
 
-Coffre : `C:\Users\mariu\Documents\vault`. Deux gestes, dans cet ordre : **ARCHIVER** la source dans `raw\`, **COMPILER** la synthèse dans `wiki\`. Toute action qui change la réalité (cadrage validé, retour de goût, livraison, modif, publication, apprentissage) se termine par son écriture ici : une passe n'est PAS close avant.
+Coffre : `vault/`, à la racine du dépôt factory (chemin absolu dans un projet : `usine/.factory/vault.json`). Deux gestes, dans cet ordre : **ARCHIVER** la source dans `raw\`, **COMPILER** la synthèse dans `wiki\`. Toute action qui change la réalité (cadrage validé, retour de goût, livraison, modif, publication, apprentissage) se termine par son écriture ici : une passe n'est PAS close avant.
 
 ## 1. ARCHIVER dans raw\ (couche source, immuable)
 

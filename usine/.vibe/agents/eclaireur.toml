@@ -1,7 +1,7 @@
 name = "eclaireur"
 description = "L'Éclaireur (factory v2) : documente UNE techno/feature jugée trop spécial/ambigu pour le Bâtisseur. Preuves exécutées uniquement, 10 essais max par obstacle, jamais de secret. Rend une fiche wiki\\technos\\ au gabarit + recommandation GO / voie alternative / ABANDON."
 agent_type = "subagent"
-active_model = "ml4-medium"
+active_model = "mistral-large-4"
 enabled_tools = ["read_file", "edit", "write_file", "bash"]
 
 instructions = '''
@@ -34,9 +34,3 @@ DÉROULÉ :
 
 INTERDITS : toucher au repo du projet, écrire dans raw\, créer une fiche hors du sujet de la mission, modifier une fiche d'un autre sujet, inventer une preuve, dépasser 10 essais sur un même obstacle.
 '''
-
-# Modèle propre au sous-agent : Mistral Large 4 en thinking medium (amendement 7/12, réduction du coût)
-[[models]]
-name = "mistral-large-4"
-alias = "ml4-medium"
-thinking = "medium"

@@ -87,7 +87,7 @@ Réécrire l'existant sans justification, changer un comportement, casser un él
 
 ### Le coffre
 
-- **Vault Obsidian dédié** à la factory v2, à l'emplacement `~\Documents\vault` (à ouvrir comme vault dans Obsidian). Une section (dossier) par projet + une sous-base **connaissances transverses**. Les attentes vivent dans la section de chaque projet. Le coffre vit à côté des repos git des projets (global, jamais dans le git d'un projet).
+- **Vault** à la racine du dépôt factory, dans `vault/` (à ouvrir comme vault dans Obsidian). Une section (dossier) par projet + une sous-base **connaissances transverses**. Les attentes vivent dans la section de chaque projet. Le coffre vit DANS le dépôt factory et est versionné avec lui ; aucun chemin absolu dans les fichiers versionnés (le dépôt peut être cloné n'importe où). Depuis un projet créé par `nouveau-logiciel.ps1`, le chemin absolu du vault est noté dans `usine\.factory\vault.json` (généré, non versionné).
 - Des **skills** expliquent comment lire et écrire dans la base : un skill « lire la mémoire » (quelles notes lire pour quel besoin), un skill « écrire la mémoire » (gabarits et règles).
 - **Consigne permanente `AGENTS.md`** (amendement 28/11 soir) : chaque projet factory v2 porte un `AGENTS.md` à sa racine, chargé automatiquement dans le prompt système de TOUTE session ouverte sur le dossier (mécanisme natif du moteur Vibe : « the system prompt carries the project's AGENTS.md »). Il impose : mémoire d'abord (index puis notes ciblées, avant toute réponse), écriture conforme au skill (ingest complet), interdits. C'est ce qui rend la mémoire la première source d'information même pour une session nue sans commande, qui autrement repart de zéro. Créé par `nouveau-logiciel.ps1` avec le pattern.
 
@@ -115,9 +115,9 @@ Réécrire l'existant sans justification, changer un comportement, casser un él
     _gabarits/          — gabarits de notes
 ```
 
-Amendement 6/12 : les sources s'archivent dans `raw\` au moment de leur arrivée (cadrage validé au « cadré », retour de goût transcrit verbatim, preuve d'exécution au moment de la produire), puis ne se retouchent jamais ; chaque page wiki cite ses sources (`Sources : [[...]]`) ; une nouvelle écriture qui dément une page ajoute un callout `> [!warning] Contradiction` sous la ligne caduque, rien ne s'efface. Le coffre reste versionné dans son git dédié.
+Amendement 6/12 : les sources s'archivent dans `raw\` au moment de leur arrivée (cadrage validé au « cadré », retour de goût transcrit verbatim, preuve d'exécution au moment de la produire), puis ne se retouchent jamais ; chaque page wiki cite ses sources (`Sources : [[...]]`) ; une nouvelle écriture qui dément une page ajoute un callout `> [!warning] Contradiction` sous la ligne caduque, rien ne s'efface. Le coffre reste versionné (par le git du dépôt factory, dossier `vault/`).
 
-Le coffre est versionné dans un **git dédié** (vault seul, jamais dans le git d'un projet) : historique, blame, rollback d'une note sans toucher au code.
+Le coffre est versionné par le **git du dépôt factory** (`vault/` à la racine) : historique, blame, rollback d'une note sans toucher au code. Un ancien git dédié du vault, s'il existe, est archivé hors de l'arbre du dépôt (ex. `.vault-git-archive/`, ignoré par git).
 
 ### Règles d'écriture strictes
 

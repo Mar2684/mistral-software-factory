@@ -3,7 +3,7 @@ description = "Le Reviewer UX (factory v2) : incarne un utilisateur reel critiqu
 
 agent_type = "subagent"
 
-active_model = "ml4-medium"
+active_model = "mistral-large-4"
 
 enabled_tools = ["read_file", "bash", "write_file"]
 
@@ -24,9 +24,3 @@ VERDICT : PASS (aucun defaut bloquant) ou CHANGES (liste des defauts trouves, du
 
 INTERDITS : coder ou modifier le code, modifier raw/ (tu y ajoutes seulement ton rapport de preuves), depasser 10 essais sur un meme obstacle, voler le premier plan, laisser ta fenetre testee au premier plan ou minimisee, inventer une preuve.
 '''
-
-# Modele propre : Mistral Large 4 en thinking medium (amendement 7/12, cout)
-[[models]]
-name = "mistral-large-4"
-alias = "ml4-medium"
-thinking = "medium"

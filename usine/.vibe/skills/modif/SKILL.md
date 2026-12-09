@@ -14,7 +14,7 @@ La modif doit être : **locale, réversible, couverte par les tests existants, s
 ## Déroulé
 
 0. **Mesure de départ (automatique, ne demande RIEN à Marius)** : exécute `powershell -NoProfile -ExecutionPolicy Bypass -File .vibe/mesures-auto.ps1 passe` et garde le `sid` du JSON rendu : c'est TA session. Script absent ou JSON vide : note juste l'heure de départ.
-1. Vérifie le repo propre (`git status`) ; lis la mémoire du projet selon `.vibe/skills/lire-memoire/SKILL.md` (coffre `C:\Users\mariu\Documents\vault`, section `wiki\projets\<logiciel>\`).
+1. Vérifie le repo propre (`git status`) ; lis la mémoire du projet selon `.vibe/skills/lire-memoire/SKILL.md` (coffre `vault/`, racine du dépôt factory ; section `wiki\projets\<logiciel>\`).
 2. Crée la branche `feature/<modif>`.
 3. Engendre le **Retoucheur** (profil `retoucheur`) avec : la description de la modif, la branche, le nom du logiciel.
 4. Si la modif touche l'interface (front, CSS, vues, fenêtres Tauri) : engendre le **Reviewer UX** (profil `reviewer-ux`, amendement 8/12) sur l'exe release de la branche ; verdict CHANGES -> retour au Retoucheur avec la liste (plafond 3 tours).

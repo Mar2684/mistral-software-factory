@@ -1,6 +1,6 @@
 ---
 name: design-ui
-description: "Design, amélioration et validation d'UI/UX (apps, sites, interfaces natives, jeux) : direction artistique dérivée du produit, système visuel cohérent tenu dans le DESIGN.md du projet, géométrie mesurée, catalogue anti-slop, motion, accessibilité WCAG, validation réelle. En factory, ce skill est chargé par le Bâtisseur pour toute interface graphique."
+description: "Design, amélioration et validation d'UI/UX (apps, sites, interfaces natives, jeux) : direction artistique dérivée du produit, système visuel cohérent tenu dans le DESIGN.md du projet, géométrie mesurée, catalogue anti-slop, motion, accessibilité WCAG, validation réelle. En factory, ce skill est chargé par le cadreur (toute maquette d'interface au cadrage) ET par le Bâtisseur (code de l'UI) pour toute interface graphique."
 license: MIT
 metadata:
   version: "1.8.0"
@@ -13,7 +13,7 @@ metadata:
 ## Cadre factory (adaptation IA Factory, à lire avant toute utilisation)
 
 - **Origine** : copie intégrale et adaptée de `Moddingflow/better-design` v1.8.0, licence **MIT** (© 2026 Moddingflow, voir `LICENSE` dans ce dossier). Le corps du skill et les `references/` restent en anglais d'origine ; cette section est le contrat d'adaptation factory.
-- **Qui l'utilise** : le **Bâtisseur** (`batisseur.toml`) le charge dès qu'une passe comporte une interface graphique, avant de coder l'UI. Pas une commande utilisateur.
+- **Qui l'utilise** : le **Bâtisseur** (`batisseur.toml`) le charge dès qu'une interface graphique apparaît (maquette au cadrage, code de l'UI ensuite). Pas une commande utilisateur.
 - **Stack factory** : apps **Tauri v2 Windows**, front **TS vanilla + Vite + CSS** (`src/styles.css`), pas de Tailwind ni de shadcn par défaut. Tokens en **variables CSS** (`:root { --… }`) ou équivalent, tenus dans `DESIGN.md` à la racine du projet.
 - **Validation réelle** : pas de Playwright obligatoire ici. La QA visuelle se fait avec **agent-desktop** sur l'instance dev (`npx tauri dev`) puis sur l'exe release, avec captures dans `Pictures/Screenshots`, selon la discipline agent-desktop déjà présente dans `batisseur.toml` (headless, relecture après chaque action, canary `http://tauri.localhost/`). Les scripts node/python de `scripts/` (deal, motion_probe, check_layout, validate_design) restent des aides optionnelles quand l'environnement les a.
 - **Mode sans supervision** : en passe factory, JAMAIS de question bloquante à l'utilisateur. Si le cadrage ne donne aucune direction visuelle, choisis des défauts raisonnables, annonce-les, et trace la direction choisie (deal ou décision) dans `DESIGN.md`.
