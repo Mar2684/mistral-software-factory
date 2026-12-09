@@ -1,1 +1,0 @@
-{"default":{"identifier":"default","description":"Capacité par défaut : fenêtre main + commandes core autorisées","local":true,"windows":["main"],"permissions":["core:default"]}}
