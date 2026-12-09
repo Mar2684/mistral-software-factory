@@ -1,0 +1,17 @@
+# Contenu reel du vault : strictement local, jamais pousse sur GitHub.
+# Seul le squelette (architecture de base) est publie avec le depot.
+.obsidian/
+/raw/**
+/wiki/**
+
+# --- Squelette publie ---
+!/wiki/_gabarits/
+!/wiki/_gabarits/**
+!/wiki/projets/
+!/wiki/projets/.gitkeep
+!/wiki/technos/
+!/wiki/technos/.gitkeep
+!/wiki/connaissances/
+!/wiki/connaissances/.gitkeep
+!/raw/projets/
+!/raw/projets/.gitkeep

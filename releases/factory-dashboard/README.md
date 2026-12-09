@@ -7,4 +7,4 @@
 
 Prérequis : Windows 11 (runtime WebView2 evergreen préinstallé).
 
-Source : `apps/factory-dashboard/` dans ce dépôt. Application construite avec la factory (voir le README racine).
+Source : dépôt séparé (non publié ici), application construite avec la factory (voir le README racine).
