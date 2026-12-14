@@ -42,7 +42,7 @@ Une **factory d'agents IA** (sessions [Vibe](https://mistral.ai)) qui produit de
 | Node.js + npm | front vanilla TS/Vite + CLI Tauri | `node --version`, `npm --version` |
 | Rust (`cargo`, `rustc`) | backend des apps Tauri v2 | `cargo --version` |
 | Un compte Vibe (Mistral) + l'app desktop | les sessions d'agents qui construisent | — |
-| Le **vault** `vault/` | mémoire à la racine du dépôt (relatif, clonable n'importe où) ; le clone publie le squelette, `index.md`/`log.md` sont créés au premier lancement | `vault/wiki/_gabarits/` existe |
+| Le **vault sur le NAS** + le connecteur **vault-mcp** | mémoire UNIQUE de Marius (3 couches : `raw/` sources immuables, `wiki/` synthèse, `wiki/SCHEMA.md` mode d'emploi ; projets séparés en `perso/` et `factory/`). v0.9.0 (14/12) : plus de copie locale, le NAS est la source unique | `vault_read wiki/index.md` via le connecteur |
 
 `git` et PowerShell sont obligatoires ; Node/Rust ne servent que pour les projets web/Tauri.
 
@@ -53,25 +53,24 @@ Une **factory d'agents IA** (sessions [Vibe](https://mistral.ai)) qui produit de
 git clone <url-de-ce-depot> "IA Factory"
 cd "IA Factory"
 
-# 2. Le vault est déjà là : le dépôt contient vault/ (architecture de base publiée)
-#    vault\wiki\_gabarits\{index,log,cadrage-spec,fiche-techno,plan}.md
-#    vault\wiki\{projets,technos,connaissances}\  et  vault\raw\projets\  (dossiers vides, .gitkeep)
-#    -> wiki\index.md et wiki\log.md seront créés automatiquement au premier nouveau-logiciel.ps1
-#    Le contenu réel du vault reste local (voir vault\.gitignore), jamais poussé sur GitHub.
+# 2. Le coffre mémoire vit sur le NAS (connecteur vault-mcp), PAS dans ce dépôt
+#    v0.9.0 (14/12) : plus de dossier vault/ ici, plus de squelette publié sur GitHub.
+#    Le connecteur vault-mcp doit être actif dans la session Vibe (Vibe Work, ou /connectors dans le CLI/Desktop).
 
-# 3. Créer un premier logiciel (sa section mémoire part dans vault/, à la racine du dépôt)
-powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel"
+# 3. Créer un premier logiciel (sa section mémoire sera créée sur le NAS par la session)
+#    -Categorie perso (défaut : un logiciel de Marius) ou factory (l'outillage de l'usine)
+powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel" -Categorie perso
 ```
 
-`nouveau-logiciel.ps1` crée le repo du logiciel (branches `main` + `dev`), copie le `.vibe` de l'usine (skills + agents + hooks) et le CLI `usine\factory.ps1`, et crée la section mémoire du projet dans le `vault/` du dépôt factory (chemin absolu noté dans `usine/.factory/vault.json`, jamais versionné).
+`nouveau-logiciel.ps1` crée le repo du logiciel (branches `main` + `dev`), copie le `.vibe` de l'usine (skills + agents + hooks) et le CLI `usine\factory.ps1`, écrit le pointeur `usine/.factory/vault.json` (`connecteur = "vault-mcp"` + catégorie, jamais versionné) et la **demande d'ingest mémoire** dans `usine/.factory/demandes-memoire.md`. La session l'exécute ensuite via le connecteur (création des sections `wiki/projets/<categorie>/<nom>/` et `raw/projets/<categorie>/<nom>/`, ligne index, entrée log sur le NAS).
 
 ## 3. Vérifier que tout est à jour avant de publier (release check)
 
 Avant toute publication, le skill `/merge` exécute un **release check** obligatoire (étape 2 du skill, [voir le code](usine/.vibe/skills/merge/SKILL.md)) : si un point est KO, la publication est stoppée jusqu'à correction. Il vérifie :
 
 - **les outils** : `git` (obligatoire), `node`/`npm`/`cargo`/`rustc` pour les apps Tauri ;
-- **le vault** : `wiki\index.md`, `wiki\log.md`, les 3 gabarits `_gabarits\`, `raw\projets\<logiciel>\` ;
-- **la section vault du projet** : hub, `attentes.md`, `etat.md`, `plan-v<N>.md` actif, hub référencé dans `index.md` ;
+- **la mémoire (NAS, via le connecteur vault-mcp, vérifiée par la session)** : `vault_read` de `wiki/index.md`, `wiki/log.md`, `wiki/SCHEMA.md`, les gabarits `wiki/_gabarits/`, `vault_list` de `raw/projets/<categorie>/<logiciel>/` ;
+- **la section mémoire du projet sur le NAS** : hub, `attentes.md`, `etat.md`, `plan-v<N>.md` actif, hub référencé dans `index.md` ;
 - **la synchro du projet vs le pattern factory** : hash SHA256 de `usine\factory.ps1`, `.vibe\hooks.toml`, `.vibe\mesures-auto.ps1`, chaque skill et chaque TOML d'agent comparés au dépôt factory — toute divergence est resynchronisée avant publication ;
 - **git** : arbre de travail propre, branche courante = branche d'`active.json`.
 
@@ -84,7 +83,7 @@ cd "C:\...\Projets\mon-logiciel"
 
 Puis, dans Vibe, en sessions dédiées :
 
-1. `/cadrage` → conversation + maquettes + éléments numérotés F1, F2... jusqu'au mot « cadré » (archivé dans `raw\projets\<logiciel>\cadrage\`) ;
+1. `/cadrage` → conversation + maquettes + éléments numérotés F1, F2... jusqu'au mot « cadré » (archivé dans `raw\projets\<categorie>\<logiciel>\cadrage\`) ;
 2. session **neuve** → `/construire` : découpage en lots (`plan-v<N>.md`), Éclaireur si techno inconnue, Bâtisseur qui code, auto-tests + CI, Examinateur (PASS/CHANGES), Reviewer-UX sur l'exe ;
 3. **goût humain** : l'app et les maquettes côte à côte, retours de goût archivés verbatim dans `raw\` ;
 4. merge manuel `feature` → `dev` ;
@@ -99,10 +98,10 @@ Les petites modifs passent par `/modif` (voie rapide Retoucheur). `/audit` linte
 | Commande | Rôle |
 |---|---|
 | `init -Nom <nom>` | scaffold d'un nouveau logiciel via `nouveau-logiciel.ps1` (depuis la racine du dépôt factory) |
-| `new <slug>` | crée la branche `NNN-<slug>`, le `plan-v<N>.md` depuis le gabarit, met à jour `active.json` (`-DryRun`, `-Json`) |
-| `check [-RequireCadrage] [-RequirePlan]` | **gate des agents** : AGENTS.md, TOML valides, skills, vault, cadrage/plan ; `exit 1` si KO |
-| `status` | feature active, branche, plan, tâches cochées |
-| `template <nom>` | chemin d'un gabarit du vault (`wiki\_gabarits\`) |
+| `new <slug>` | branche `NNN-<slug>`, `active.json` mis à jour, demande de plan dans `usine/.factory/demandes-memoire.md` (le `plan-v<N>.md` est créé par la session via le connecteur) (`-DryRun`, `-Json`) |
+| `check [-RequireCadrage] [-RequirePlan]` | **gate des agents** : AGENTS.md, TOML valides, skills, déclaration `connecteur = "vault-mcp"` ; cadrage/plan distants (vérifiés par la session via le connecteur) ; `exit 1` si KO |
+| `status` | feature active, branche, plan (chemin NAS, lu par la session via `vault_read`) |
+| `template <nom>` | chemin NAS d un gabarit (`wiki/_gabarits/<nom>.md`, lu via le connecteur par la session) |
 
 ### Skills (commandes Vibe, depuis un dossier de projet)
 
@@ -117,13 +116,15 @@ Les petites modifs passent par `/modif` (voie rapide Retoucheur). `/audit` linte
 
 ## 6. Comment fonctionne la factory
 
-### La mémoire : le vault (deux couches, rôles stricts)
+### La mémoire : le vault unique de Marius (3 couches, rôles stricts)
 
-- `raw\projets\<logiciel>\` : **sources immuables** (cadrages validés, maquettes, retours de goût verbatim, preuves d'exécution). Écrit une fois, jamais retouché.
-- `wiki\` : **synthèse maintenue par les agents** : `index.md` (catalogue, lu en premier), `log.md` (chronologie append-only), hubs de projets, `attentes.md`, `etat.md`, `connaissances\` (leçons **réactives** post-erreur), `technos\` (fiches **préventives** de l'Éclaireur). Règles : liens `[[...]]`, pages courtes (~80 lignes max), chaque page cite ses sources, aucun secret dans le vault.
-- Sur GitHub, seul le **squelette** du vault est publié (gabarits + dossiers vides, voir `vault/.gitignore` et `vault/README.md`) : le contenu réel reste local, jamais poussé.
+Le vault est la base de connaissance **unique** de Marius (logiciels, usine, concepts, perso), pas seulement la mémoire de la factory. Structure depuis la réorganisation du 11/12 (pattern Karpathy) :
 
-Toute session lit la mémoire **avant** de répondre, et toute action qui change la réalité se termine par sa trace dans la mémoire.
+- `raw\projets\<perso|factory>\<logiciel>\` : **sources immuables** (cadrages validés, maquettes, retours de goût verbatim, preuves d'exécution). Écrit une fois, jamais retouché.
+- `wiki\` : **synthèse maintenue par les agents** : `index.md` (catalogue, lu en premier), `SCHEMA.md` (mode d'emploi du coffre = source de vérité des conventions), `log.md` (chronologie append-only, **faits d'opérations exécutées uniquement**, format `## [AAAA-MM-JJ] opération|décision|session | titre`), hubs de projets en `projets\perso\` (logiciels de Marius) et `projets\factory\` (outillage de l'usine), `attentes.md`, `etat.md`, `connaissances\` (leçons **réactives** post-erreur, Q&R), `technos\` (fiches **préventives** de l'Éclaireur), `concepts\`, `personnes\`, `perso\` (zone personnelle, jamais touchée par la factory). Règles : liens `[[...]]`, pages courtes (~80 lignes max), chaque page cite ses sources, aucun secret dans le vault.
+- v0.9.0 (14/12) : le coffre vit **uniquement sur le NAS**, plus aucun dossier `vault/` dans les dépôts ni sur GitHub. Seule la session a le connecteur vault-mcp ; les sous-agents reçoivent les extraits dans leurs missions et déposent leurs productions dans `usine/.factory/import/` (importées par la session via `vault_import_file`).
+
+Toute session lit la mémoire **avant** de répondre — l'index (`vault_read`), PUIS une **recherche pleine mémoire** (un mot-clé à la fois, `search_simple` via le connecteur **vault-mcp**, plus de repli local depuis v0.9.0 : les leçons d'un projet servent aux autres). Toute action qui change la réalité se termine par sa trace dans la mémoire (écrite par la session via le connecteur).
 
 ### La pipeline d'une passe
 
@@ -136,10 +137,10 @@ flowchart LR
     D --> E
     E --> F[Examinateur : PASS / CHANGES, 3 tours max]
     F -->|CHANGES| E
-    F -->|PASS| G[reviewer-ux : découvre les défauts UI lui-même]
-    G -->|CHANGES| H[UN seul fix : Retoucheur ou Bâtisseur]
-    H --> G
-    G -->|PASS| I[goût humain]
+    F -->|PASS| G{GATE 2 : Marius teste l'exe release lui-même}
+    G -->|CHANGES| H[Retoucheur : retour verbatim raw/ + cadrage v2, relance Bâtisseur]
+    H --> E
+    G -->|PASS| I[Finisseur : clôture (build release, releases/, README, vault)]
     I --> J["/merge/ : release check + dev → main + tag"]
 ```
 
@@ -151,13 +152,13 @@ flowchart LR
 | `examinateur` | unique reviewer de code, verdict PASS/CHANGES, ne code jamais, 3 tours max | fort, thinking high |
 | `eclaireur` | documente UNE techno inconnue (preuves exécutées, 10 essais max, jamais de secret) → fiche `wiki/technos` GO / alternative / ABANDON | `ml4-medium` |
 | `retoucheur` | voie rapide `/modif` (petits bugs locaux, réversibles) | `ml4-medium` |
-| `reviewer-ux` | persona d'utilisateur réel critique : explore l'exe release lui-même (agent-desktop, headless), découvre les défauts **lui-même** (aucune liste fournie), verdict PASS/CHANGES bloquant sur le mesurable | `ml4-medium` |
+| `finisseur` | spawné sur PASS de la gate 2 (amendement 14/12) : clôture le projet SANS toucher au code (build release, exe dans `releases/`, README, plan nettoyé, vault) ; aucun push/tag GitHub sans accord de Marius | fort |
 
-Règles de la boucle qualité : CI verte = prérequis de tout merge `dev` → `main` ; le reviewer-ux ne corrige jamais ; quoi qu'il trouve (1 ou 50 défauts), **un seul appel de fix** avec le cahier complet (Retoucheur si 1-2 petits bugs, Bâtisseur sinon), puis re-vérification ciblée sur le diff, plafond 3 tours.
+Règles de la gate 2 (amendement 14/12) : CI verte = prérequis de tout merge `dev` → `main` ; Marius teste lui-même l'exe release ; CHANGES (Marius ou examinateur) → **un seul appel de fix** avec le cahier complet (Retoucheur : retour verbatim + cadrage v2, relance Bâtisseur) ; pas de plafond, Marius arbitre tour par tour ; PASS → Finisseur.
 
 ### Hooks et mesures
 
-`.vibe/hooks.toml` + `.vibe/mesures-auto.ps1` : mesures automatiques des sessions (durée, usage cumulé à chaque tour) écrites dans `wiki\projets\<logiciel>\mesures.md`. Le compteur en € reste un relevé manuel.
+`.vibe/hooks.toml` + `.vibe/mesures-auto.ps1` : mesures automatiques des sessions (durée, usage cumulé à chaque tour) écrites dans `wiki\projets\<categorie>\<logiciel>\mesures.md`. Le compteur en € reste un relevé manuel.
 
 ### Gates
 
@@ -193,7 +194,7 @@ Règles de la boucle qualité : CI verte = prérequis de tout merge `dev` → `m
 
 - `raw\` est immuable, jamais de secret dans le vault, pages wiki courtes (~80 lignes) ;
 - merge `dev` → `main` uniquement sur décision humaine + CI verte + release check OK ; tag `vX.Y` au moment du merge ;
-- le reviewer-ux découvre les défauts lui-même, on ne lui fournit jamais de liste préétablie ;
+- gate 2 humaine : c'est Marius qui découvre les défauts UX sur l'exe release (reviewer-ux supprimé, amendement 14/12) ;
 - la mémoire contredit le code ? C'est le code qui gagne : on signale la dérive et on corrige la note.
 
 ## 8. Structure du dépôt
@@ -209,7 +210,7 @@ Règles de la boucle qualité : CI verte = prérequis de tout merge `dev` → `m
 | `usine/factory.ps1` | CLI du projet (`init` / `new` / `check` / `status` / `template`) |
 | `usine/AGENTS.md` | consignes permanentes chargées dans toute session ouverte sur un projet |
 | `usine/.vibe/skills/` | `/cadrage`, `/construire`, `/modif`, `/merge`, `/audit` + `lire-memoire`, `ecrire-memoire` + `design-ui` (UI, chargé par le cadreur pour les maquettes et par le Bâtisseur pour le code) |
-| `usine/.vibe/agents/` | les 5 TOML d'agents (batisseur, eclaireur, examinateur, retoucheur, reviewer-ux) |
+| `usine/.vibe/agents/` | les 5 TOML d'agents (batisseur, eclaireur, examinateur, retoucheur, finisseur) |
 | `usine/.vibe/hooks.toml` + `mesures-auto.ps1` | télémétrie automatique des passes |
 
 ## 9. Version et doctrine GitHub
@@ -227,6 +228,7 @@ Règles : jamais de travail direct sur `main` ; `hotfix/*` rejoint `main` puis e
 Conseils d'utilisation, enrichis au fur et à mesure :
 
 - **Une idée de fonctionnalité pour une future app ?** Si, pendant un cadrage ou une discussion avec un agent, une idée pourrait servir à une app, la référencer tout de suite dans le vault comme techno (fiche `wiki/technos/<sujet>.md`) via le skill `ecrire-memoire`. Mieux vaut une fiche préventive écrite à chaud qu'une techno improvisée plus tard.
+- **Recherche pleine mémoire avant le web** : après l'index, cherche par mots-clés (un à la fois) dans TOUT le coffre — connecteur vault-mcp (`search_simple`), plus de repli local depuis v0.9.0. Une leçon d'un autre projet (piège Tauri, CSS, PowerShell) sert partout : c'est tout l'intérêt du coffre unique.
 - **Toujours passer par une branche** : `factory.ps1 new <slug>`, jamais de travail direct sur `main` ou `dev`.
 - **Retours de goût en une seule liste complète**, archivée verbatim dans `raw/`, pas éparpillés message par message.
 - **`/audit` après chaque livraison** : lint du vault (contradictions, orphelins, secrets, archivage raw).
@@ -247,7 +249,7 @@ Conseils d'utilisation, enrichis au fur et à mesure :
 
 **Ce que l'app lit** (jamais d'écriture) :
 
-- le vault : `vault/` à la racine du dépôt factory (détecté sous `Documents/Projets` ; surcharge par la variable d'environnement `FACTORY_VAULT`)
+- le vault : **sur le NAS via le connecteur vault-mcp** (v0.9.0 : plus de copie locale `vault/` ; chantier à part pour factory-dashboard : lire le NAS directement, à arbitrer avec Marius)
 - les projets : `%USERPROFILE%\Documents\Projets`
 - les logs de sessions Vibe : `%USERPROFILE%\.vibe\logs\session\unified`
 - son propre cache : `%LOCALAPPDATA%\com.factory-dashboard.app\`

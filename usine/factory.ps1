@@ -1,10 +1,17 @@
 # factory.ps1 - CLI de la factory v2 (inspire de specify-cli / github/spec-kit)
-# Un seul script, aucune dependance. L'etat de la feature active vit dans usine\.factory\active.json
-# Le vault vit dans le dépôt factory : vault/ à la racine (dans un projet, chemin absolu lu dans usine/.factory/vault.json ; surcharge facultative : -Vault <chemin>).
+# v0.9.0 (14/12) : la memoire vit UNIQUEMENT sur le NAS, via le connecteur vault-mcp.
+# Ce script ne gere PLUS aucun dossier vault local : il gere le PROJET (branches, gate, active.json)
+# et lit le pointeur usine\.factory\vault.json = { connecteur, factoryRoot, categorie }.
+# Toute lecture/ecriture du coffre se fait par la SESSION via le connecteur vault-mcp
+# (vault_read / search_simple / vault_create_note / vault_append / vault_replace_note / vault_import_file).
+# "new" ecrit une demande dans usine\.factory\demandes-memoire.md que la session execute via le connecteur.
+# Depuis la reorganisation du vault du 11/12 (v0.8.0), chaque logiciel a une CATEGORIE : perso (logiciel de Marius)
+# ou factory (outillage de l'usine), notee dans usine\.factory\vault.json et active.json ;
+# resolution : -Categorie > vault.json > active.json > perso.
 # (override : $env:FACTORY_FEATURE), jamais deduit de la branche git courante.
 # Usage : "init" depuis la racine du DEPOT factory (la ou vit nouveau-logiciel.ps1) ; "new"/"check"/"status"/"template" depuis la racine du projet :
-#   powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 init -Nom "mon-logiciel"
-#   .\usine\factory.ps1 new <slug> [-Logiciel <nom>] [-Description "..."] [-Json] [-DryRun]
+#   powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 init -Nom "mon-logiciel" [-Categorie perso|factory]
+#   .\usine\factory.ps1 new <slug> [-Logiciel <nom>] [-Categorie <perso|factory>] [-Description "..."] [-Json] [-DryRun]
 #   .\usine\factory.ps1 check [-RequireCadrage] [-RequirePlan] [-Json] [-PathsOnly]
 #   .\usine\factory.ps1 status [-Json]
 #   .\usine\factory.ps1 template <nom-gabarit> [-Json]
@@ -13,7 +20,7 @@ param(
     [Parameter(Position = 1)][string]$Argument,
     [string]$Nom,
     [string]$Chemin,
-    [string]$Vault,
+    [string]$Categorie,
     [string]$Logiciel,
     [string]$Description,
     [switch]$Json,
@@ -29,37 +36,53 @@ $usine    = $PSScriptRoot
 # .vibe vit a la racine du projet (layout copie par nouveau-logiciel.ps1) ; repli : usine\.vibe dans ce depot
 $vibeDir  = Join-Path $racine ".vibe"
 if (-not (Test-Path $vibeDir)) { $vibeDir = Join-Path $usine ".vibe" }
-if (-not $Vault) {
-    $ptrFile = Join-Path $PSScriptRoot ".factory/vault.json"   # pointeur posé par nouveau-logiciel.ps1, non versionné
-    if (Test-Path $ptrFile) { $Vault = (Get-Content $ptrFile -Raw | ConvertFrom-Json).vault }
-    else { $Vault = Join-Path $racine "vault" }   # repli : vault/ à la racine du dépôt courant
-}
-# Bootstrap du squelette : apres un clone frais, seuls les gabarits et .gitkeep sont publies
-if (Test-Path (Join-Path $Vault "wiki\_gabarits")) {
-    foreach ($d in "wiki", "wiki\projets", "wiki\technos", "wiki\connaissances", "raw", "raw\projets") {
-        New-Item -ItemType Directory -Path (Join-Path $Vault $d) -Force | Out-Null
-    }
-    if (-not (Test-Path (Join-Path $Vault "wiki\index.md"))) { Copy-Item (Join-Path $Vault "wiki\_gabarits\index.md") (Join-Path $Vault "wiki\index.md") -ErrorAction SilentlyContinue }
-    if (-not (Test-Path (Join-Path $Vault "wiki\log.md")))   { Copy-Item (Join-Path $Vault "wiki\_gabarits\log.md")   (Join-Path $Vault "wiki\log.md")   -ErrorAction SilentlyContinue }
-}
+$ptrFile  = Join-Path $PSScriptRoot ".factory/vault.json"   # pointeur pose par nouveau-logiciel.ps1, non versionne
+$ptr      = $null
+if (Test-Path $ptrFile) { $ptr = Get-Content $ptrFile -Raw | ConvertFrom-Json }
 $etatDir  = Join-Path $usine ".factory"
 $etatFile = Join-Path $etatDir "active.json"
+$demandes = Join-Path $etatDir "demandes-memoire.md"
 
+# Categorie du logiciel (v0.8.0, adapte v0.9.0) : -Categorie > vault.json > active.json > perso
+function Resolve-Categorie([string]$log) {
+    if ($Categorie) { return $Categorie }
+    if ($ptr -and $ptr.categorie) { return $ptr.categorie }
+    if (Test-Path $etatFile) {
+        $a = Get-Content $etatFile -Raw | ConvertFrom-Json
+        if ($a.categorie) { return $a.categorie }
+    }
+    return "perso"
+}
 function Read-Active {
     if (Test-Path $etatFile) { return (Get-Content $etatFile -Raw | ConvertFrom-Json) }
     return $null
 }
-function Write-Active([string]$log, [string]$branche, [int]$plan) {
+function Write-Active([string]$log, [string]$branche, [int]$plan, [string]$cat) {
     New-Item -ItemType Directory -Path $etatDir -Force | Out-Null
     [pscustomobject]@{
         logiciel    = $log
         branche     = $branche
         planVersion = $plan
+        categorie   = $cat
         updated     = (Get-Date -Format "yyyy-MM-dd HH:mm:ss")
     } | ConvertTo-Json | Set-Content -Path $etatFile -Encoding UTF8
 }
 function Out-Result($obj) {
     if ($Json) { $obj | ConvertTo-Json -Depth 6 } else { ($obj | Format-List | Out-String) }
+}
+# Chemins memoire RELATIFS (dans le coffre NAS) - la session les lit via le connecteur
+function Mem-Paths([string]$log, [string]$cat, [int]$plan) {
+    [pscustomobject]@{
+        connecteur   = if ($ptr) { $ptr.connecteur } else { $null }
+        categorie   = $cat
+        hub         = "wiki/projets/$cat/$log/$log.md"
+        sectionWiki = "wiki/projets/$cat/$log"
+        sectionRaw  = "raw/projets/$cat/$log"
+        plan        = if ($plan -gt 0) { "wiki/projets/$cat/$log/plan-v$plan.md" } else { $null }
+        index       = "wiki/index.md"
+        schema      = "wiki/SCHEMA.md"
+        log         = "wiki/log.md"
+    }
 }
 
 switch ($Commande) {
@@ -67,53 +90,55 @@ switch ($Commande) {
         if (-not $Nom) { throw "init exige -Nom <nom-du-logiciel>" }
         $argsInit = @("-Nom", $Nom)
         if ($Chemin) { $argsInit += @("-Chemin", $Chemin) }
+        $cat = if ($Categorie) { $Categorie } else { "perso" }
+        $argsInit += @("-Categorie", $cat)
         & (Join-Path $racine "nouveau-logiciel.ps1") @argsInit
         $projRoot = if ($Chemin) { Join-Path $Chemin $Nom } else { Join-Path $env:USERPROFILE "Documents\Projets\$Nom" }
         $script:etatDir  = Join-Path $projRoot "usine\.factory"
         $script:etatFile = Join-Path $script:etatDir "active.json"
-        Write-Active $Nom "dev" 0
-        Out-Result ([pscustomobject]@{ ok = $true; commande = "init"; logiciel = $Nom; branche = "dev"; projet = $projRoot; active = $etatFile })
+        Write-Active $Nom "dev" 0 $cat
+        Out-Result ([pscustomobject]@{ ok = $true; commande = "init"; logiciel = $Nom; categorie = $cat; branche = "dev"; projet = $projRoot; active = $script:etatFile; memoire = "NAS via connecteur vault-mcp (voir demandes-memoire.md dans le projet)" })
     }
     "new" {
         if (-not $Argument) { throw "new exige un <slug>" }
         $slug = ($Argument.ToLower() -replace "[^a-z0-9]+", "-" -replace "^-|-$", "")
         $active = Read-Active
         $log = if ($Logiciel) { $Logiciel } elseif ($active) { $active.logiciel } else { throw "new exige -Logiciel <nom> (ou un active.json existant)" }
-        $projWiki = Join-Path $Vault "wiki\projets\$log"
-        $n = 1
-        if (Test-Path $projWiki) {
-            $plans = Get-ChildItem $projWiki -Filter "plan-v*.md" -ErrorAction SilentlyContinue
-            foreach ($p in $plans) {
-                if ($p.BaseName -match "plan-v(\d+)") { $v = [int]$Matches[1]; if ($v -ge $n) { $n = $v + 1 } }
-            }
-        }
+        $cat = Resolve-Categorie $log
+        # Le plan-v<N>.md n'est PLUS cree en local : la session le creera via le connecteur (demande ecrite ci-dessous)
+        $n = 1 + [int]$active.planVersion
+        if (-not $active) { $n = 1 }
         $branche = "{0:d3}-{1}" -f $n, $slug
-        $planRel = "wiki\projets\$log\plan-v$n.md"
-        $planAbs = Join-Path $Vault $planRel
+        $planRel = "wiki/projets/$cat/$log/plan-v$n.md"
         if ($DryRun) {
-            Out-Result ([pscustomobject]@{ ok = $true; dryRun = $true; commande = "new"; logiciel = $log; branche = $branche; plan = $planRel })
+            Out-Result ([pscustomobject]@{ ok = $true; dryRun = $true; commande = "new"; logiciel = $log; categorie = $cat; branche = $branche; plan = $planRel; note = "plan a creer via le connecteur vault-mcp depuis wiki/_gabarits/plan.md" })
         } else {
-            New-Item -ItemType Directory -Path $projWiki -Force | Out-Null
-            if (-not (Test-Path $planAbs)) {
-                $gabarit = Join-Path $Vault "wiki\_gabarits\plan.md"
-                if (Test-Path $gabarit) { Copy-Item $gabarit $planAbs }
-                else { Set-Content -Path $planAbs -Value "# plan-v$n - $log`r`n`r`nBranche : $branche`r`nStatut : brouillon`r`n`r`n## Lots`r`n" -Encoding UTF8 }
-            }
             git -C $racine checkout -b $branche 2>$null
-            Write-Active $log $branche $n
-            Out-Result ([pscustomobject]@{ ok = $true; commande = "new"; logiciel = $log; branche = $branche; plan = $planRel; active = $etatFile })
+            Write-Active $log $branche $n $cat
+            # Demande d'ingest pour la session (executee via le connecteur vault-mcp)
+            New-Item -ItemType Directory -Path $etatDir -Force | Out-Null
+            $date = Get-Date -Format "yyyy-MM-dd HH:mm"
+            $txt = @"
+## [$date] demande | plan-v$n pour $log (categorie $cat, branche $branche)
+- A executer par la SESSION via le connecteur vault-mcp : creer `$planRel` depuis le gabarit `wiki/_gabarits/plan.md` (vault_create_note), puis entrée dans `wiki/log.md` (format `## [AAAA-MM-JJ] opération | ...`, faits uniquement).
+- Verifier aussi que la section du projet existe : `wiki/projets/$cat/$log/` (hub, attentes.md, etat.md, mesures.md) et `raw/projets/$cat/$log/` (cadrage, retours, preuves).
+"@
+            Add-Content -Path $demandes -Value $txt -Encoding UTF8
+            Out-Result ([pscustomobject]@{ ok = $true; commande = "new"; logiciel = $log; categorie = $cat; branche = $branche; plan = $planRel; demande = $demandes; active = $etatFile })
         }
     }
     "check" {
         $errors = @()
+        $warnings = @()
         $active = Read-Active
         $log = if ($Logiciel) { $Logiciel } elseif ($active) { $active.logiciel } else { $null }
+        $cat = if ($log) { Resolve-Categorie $log } else { $null }
         if (-not (Test-Path (Join-Path $racine "AGENTS.md"))) { $errors += "AGENTS.md absent a la racine du projet" }
         $agentsDir = Join-Path $vibeDir "agents"
         $agents = $null
         if (Test-Path $agentsDir) { $agents = Get-ChildItem $agentsDir -Filter "*.toml" -ErrorAction SilentlyContinue }
         if (-not $agents) { $errors += ".vibe\agents : aucun TOML d'agent" }
-        elseif ($agents.Count -lt 3) { $errors += ".vibe\agents : moins de 3 TOML d'agents" }
+        elseif ($agents.Count -lt 5) { $errors += ".vibe\agents : moins de 5 TOML d'agents (batisseur, eclaireur, examinateur, retoucheur, finisseur)" }
         if ($agents) {
             foreach ($a in $agents) {
                 $c = Get-Content $a.FullName -Raw
@@ -130,55 +155,47 @@ switch ($Commande) {
             if ($skills) { foreach ($d in $skills) { if ($d.Name -eq $s) { $found = $true } } }
             if (-not $found) { $errors += "skill absent : .vibe\skills\$s" }
         }
-        if (-not (Test-Path (Join-Path $Vault "wiki\index.md"))) { $errors += "vault non initialise : $Vault\wiki\index.md absent" }
+        # v0.9.0 : la memoire est distante (NAS). On verifie la declaration du connecteur, pas le contenu du coffre.
+        if (-not (Test-Path $ptrFile)) { $errors += "usine/.factory/vault.json absent : lance d'abord 'factory.ps1 init' (nouveau-logiciel.ps1)" }
+        elseif (-not $ptr.connecteur -or $ptr.connecteur -ne "vault-mcp") { $errors += "vault.json doit declarer connecteur = \"vault-mcp\" (v0.9.0 : memoire 100% NAS, plus de copie locale)" }
+        elseif ($ptr.categorie -and $ptr.categorie -notin @("perso", "factory")) { $errors += "vault.json : categorie invalide ($($ptr.categorie))" }
         if ($log) {
-            if ($RequireCadrage) {
-                $cad = Join-Path $Vault "raw\projets\$log\cadrage"
-                $files = $null
-                if (Test-Path $cad) { $files = Get-ChildItem $cad -ErrorAction SilentlyContinue }
-                if (-not $files) { $errors += "cadrage absent ou vide : raw\projets\$log\cadrage\" }
-            }
-            if ($RequirePlan) {
-                $pw = Join-Path $Vault "wiki\projets\$log"
-                $plans = $null
-                if (Test-Path $pw) { $plans = Get-ChildItem $pw -Filter "plan-v*.md" -ErrorAction SilentlyContinue }
-                if (-not $plans) { $errors += "plan absent : wiki\projets\$log\plan-v<N>.md" }
-            }
+            if ($RequireCadrage) { $warnings += "-RequireCadrage non verifiable en local (memoire distante) : la SESSION doit verifier via vault-mcp que raw/projets/$cat/$log/cadrage/ est non vide" }
+            if ($RequirePlan) { $warnings += "-RequirePlan non verifiable en local (memoire distante) : la SESSION doit verifier via vault-mcp que wiki/projets/$cat/$log/plan-v*.md existe" }
         }
         $paths = [pscustomobject]@{
-            racine = $racine; usine = $usine; vault = $Vault; active = $etatFile
+            racine = $racine; usine = $usine; active = $etatFile
             logiciel = $log
+            categorie = $cat
             branche = if ($active) { $active.branche } else { $null }
+            memoire = Mem-Paths $log $cat $(if ($active) { [int]$active.planVersion } else { 0 })
         }
         if ($PathsOnly) {
             Out-Result $paths
         } else {
-            Out-Result ([pscustomobject]@{ ok = ($errors.Count -eq 0); errors = $errors; paths = $paths })
+            Out-Result ([pscustomobject]@{ ok = ($errors.Count -eq 0); errors = $errors; warnings = $warnings; paths = $paths; note = "v0.9.0 : la memoire (NAS, connecteur vault-mcp) est verifiee par la SESSION avant toute mission, pas par ce script" })
             if ($errors.Count -gt 0) { exit 1 }
         }
     }
     "status" {
         $active = Read-Active
         if (-not $active) { throw "Aucun active.json : lance d'abord 'factory.ps1 new <slug>' ou 'factory.ps1 init -Nom ...'" }
-        $planRel = "wiki\projets\$($active.logiciel)\plan-v$($active.planVersion).md"
-        $planAbs = Join-Path $Vault $planRel
-        $cochees = 0; $total = 0
-        if (Test-Path $planAbs) {
-            $c = Get-Content $planAbs -Raw
-            $total   = ([regex]::Matches($c, "\- \[ \]")).Count
-            $cochees = ([regex]::Matches($c, "\- \[x\]")).Count
-        }
+        $cat = Resolve-Categorie $active.logiciel
+        $planRel = "wiki/projets/$cat/$($active.logiciel)/plan-v$($active.planVersion).md"
+        # v0.9.0 : le plan vit sur le NAS ; on ne peut pas compter ses cases ici, la session le lit via le connecteur
         Out-Result ([pscustomobject]@{
-            ok = $true; logiciel = $active.logiciel; branche = $active.branche
+            ok = $true; logiciel = $active.logiciel; categorie = $cat; branche = $active.branche
             planVersion = $active.planVersion; plan = $planRel
-            tachesCochees = $cochees; tachesTotal = $total; active = $etatFile
+            memoire = "NAS via connecteur vault-mcp (lecture du plan par la session : vault_read $planRel)"
+            gates = if ($active.gates) { $active.gates } else { "non renseigne (gate1/gate2 : pending|passed|changes, amendement 14/12)" }
+            active = $etatFile
         })
     }
     "template" {
         if (-not $Argument) { throw "template exige un <nom-de-gabarit>" }
-        $g = Join-Path $Vault ("wiki\_gabarits\" + $Argument + ".md")
-        if (-not (Test-Path $g)) { throw "Gabarit introuvable : $g" }
-        Out-Result ([pscustomobject]@{ ok = $true; gabarit = $Argument; chemin = $g })
+        # v0.9.0 : les gabarits vivent sur le NAS (wiki/_gabarits/) ; a lire via le connecteur par la session
+        $rel = "wiki/_gabarits/$Argument.md"
+        Out-Result ([pscustomobject]@{ ok = $true; gabarit = $Argument; chemin = $rel; note = "chemin dans le coffre NAS : a lire via le connecteur vault-mcp (vault_read) par la session" })
     }
     default {
         throw "Commande inconnue : '$Commande'. Commandes : init | new | check | status | template"
