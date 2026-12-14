@@ -46,11 +46,11 @@ $demande = @"
 # Demandes memoire en attente (a executer par la SESSION via le connecteur vault-mcp)
 
 ## [$date] demande | installation de $Nom (categorie $Categorie)
-- Creer la section wiki : `wiki/projets/$Categorie/$Nom/` avec hub `$Nom.md`, `attentes.md`, `etat.md` (install, rien n'existe encore), `mesures.md` (en-tete `| date | action | tokens in | tokens out | duree min | preuve |`) — gabarits dans `wiki/_gabarits/` et dans ecrire-memoire.
-- Creer la section raw : `raw/projets/$Categorie/$Nom/` avec sous-dossiers `cadrage/`, `retours/`, `preuves/`.
-- Ligne dans `wiki/index.md` (section Projets, deux categories) : `- [[wiki/projets/$Categorie/$Nom/$Nom|$Nom]] : (a completer au cadrage) - hub du projet`.
-- Entree dans `wiki/log.md` : `## [$date] installation | nouveau logiciel $Nom (categorie $Categorie)` + puces de faits.
-- Verifier `wiki/SCHEMA.md` present (sinon le signaler a Marius).
+- Creer la section wiki : wiki/projets/$Categorie/$Nom/ avec hub $Nom.md, attentes.md, etat.md (install, rien n'existe encore), mesures.md (en-tete | date | action | tokens in | tokens out | duree min | preuve |) — gabarits dans wiki/_gabarits/ et dans ecrire-memoire.
+- Creer la section raw : raw/projets/$Categorie/$Nom/ avec sous-dossiers cadrage/, retours/, preuves/.
+- Ligne dans wiki/index.md (section Projets, deux categories) : - [[wiki/projets/$Categorie/$Nom/$Nom|$Nom]] : (a completer au cadrage) - hub du projet.
+- Entree dans wiki/log.md : ## [$date] installation | nouveau logiciel $Nom (categorie $Categorie) + puces de faits.
+- Verifier wiki/SCHEMA.md present (sinon le signaler a Marius).
 "@
 Set-Content -Path (Join-Path $projet "usine/.factory/demandes-memoire.md") -Value $demande -Encoding UTF8
 
