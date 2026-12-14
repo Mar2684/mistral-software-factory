@@ -58,8 +58,8 @@ cd "IA Factory"
 #    Le connecteur vault-mcp doit être actif dans la session Vibe (Vibe Work, ou /connectors dans le CLI/Desktop).
 
 # 3. Créer un premier logiciel (sa section mémoire sera créée sur le NAS par la session)
-#    -Categorie perso (défaut : un logiciel de Marius) ou factory (l'outillage de l'usine)
-powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel" -Categorie perso
+#    -Categorie factory (défaut) ou perso (mémoire de tous les jours)
+powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel"   # -Categorie factory par défaut ; -Categorie perso pour un logiciel perso
 ```
 
 `nouveau-logiciel.ps1` crée le repo du logiciel (branches `main` + `dev`), copie le `.vibe` de l'usine (skills + agents + hooks) et le CLI `usine\factory.ps1`, écrit le pointeur `usine/.factory/vault.json` (`connecteur = "vault-mcp"` + catégorie, jamais versionné) et la **demande d'ingest mémoire** dans `usine/.factory/demandes-memoire.md`. La session l'exécute ensuite via le connecteur (création des sections `wiki/projets/<categorie>/<nom>/` et `raw/projets/<categorie>/<nom>/`, ligne index, entrée log sur le NAS).

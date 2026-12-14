@@ -5,9 +5,9 @@
 # Toute lecture/ecriture du coffre se fait par la SESSION via le connecteur vault-mcp
 # (vault_read / search_simple / vault_create_note / vault_append / vault_replace_note / vault_import_file).
 # "new" ecrit une demande dans usine\.factory\demandes-memoire.md que la session execute via le connecteur.
-# Depuis la reorganisation du vault du 11/12 (v0.8.0), chaque logiciel a une CATEGORIE : perso (logiciel de Marius)
+# Depuis la reorganisation du vault du 11/12 (v0.8.0), chaque logiciel a une CATEGORIE : factory (defaut) ou perso (memoire de tous les jours)
 # ou factory (outillage de l'usine), notee dans usine\.factory\vault.json et active.json ;
-# resolution : -Categorie > vault.json > active.json > perso.
+# resolution : -Categorie > vault.json > active.json > factory.
 # (override : $env:FACTORY_FEATURE), jamais deduit de la branche git courante.
 # Usage : "init" depuis la racine du DEPOT factory (la ou vit nouveau-logiciel.ps1) ; "new"/"check"/"status"/"template" depuis la racine du projet :
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\usine\factory.ps1 init -Nom "mon-logiciel" [-Categorie perso|factory]
@@ -43,7 +43,7 @@ $etatDir  = Join-Path $usine ".factory"
 $etatFile = Join-Path $etatDir "active.json"
 $demandes = Join-Path $etatDir "demandes-memoire.md"
 
-# Categorie du logiciel (v0.8.0, adapte v0.9.0) : -Categorie > vault.json > active.json > perso
+# Categorie du logiciel (v0.8.0, adapte v0.9.0) : -Categorie > vault.json > active.json > factory
 function Resolve-Categorie([string]$log) {
     if ($Categorie) { return $Categorie }
     if ($ptr -and $ptr.categorie) { return $ptr.categorie }
@@ -51,7 +51,7 @@ function Resolve-Categorie([string]$log) {
         $a = Get-Content $etatFile -Raw | ConvertFrom-Json
         if ($a.categorie) { return $a.categorie }
     }
-    return "perso"
+    return "factory"
 }
 function Read-Active {
     if (Test-Path $etatFile) { return (Get-Content $etatFile -Raw | ConvertFrom-Json) }
@@ -90,7 +90,7 @@ switch ($Commande) {
         if (-not $Nom) { throw "init exige -Nom <nom-du-logiciel>" }
         $argsInit = @("-Nom", $Nom)
         if ($Chemin) { $argsInit += @("-Chemin", $Chemin) }
-        $cat = if ($Categorie) { $Categorie } else { "perso" }
+        $cat = if ($Categorie) { $Categorie } else { "factory" }
         $argsInit += @("-Categorie", $cat)
         & (Join-Path $racine "nouveau-logiciel.ps1") @argsInit
         $projRoot = if ($Chemin) { Join-Path $Chemin $Nom } else { Join-Path $env:USERPROFILE "Documents\Projets\$Nom" }

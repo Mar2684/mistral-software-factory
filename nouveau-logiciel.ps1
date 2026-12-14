@@ -1,34 +1,23 @@
 # nouveau-logiciel.ps1 - Factory v2 : cree un nouveau logiciel depuis le pattern usine
-# Usage : powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel"
+# v0.9.0 (14/12) : la memoire vit UNIQUEMENT sur le NAS (connecteur vault-mcp). Ce script ne touche
+# PLUS aucun dossier vault local : il cree le projet + le pointeur vault.json {connecteur, factoryRoot, categorie}
+# + une DEMANDE d'ingest dans usine/.factory/demandes-memoire.md, que la SESSION execute via le connecteur.
+# Usage : powershell -ExecutionPolicy Bypass -File .\nouveau-logiciel.ps1 -Nom "mon-logiciel" [-Categorie perso|factory]
+#   categorie = factory (defaut, decision Marius 14/12) ou perso (memoire de tous les jours)
 param(
     [Parameter(Mandatory = $true)][string]$Nom,
+    [ValidateSet("perso", "factory")][string]$Categorie = "factory",
     [string]$Chemin = "$env:USERPROFILE\Documents\Projets"
 )
 $ErrorActionPreference = "Stop"
 
-$racine = $PSScriptRoot                             # dossier v2 (le script vit a sa racine)
+$racine = $PSScriptRoot                             # dossier du depot factory (le script vit a sa racine)
 $usine  = Join-Path $racine "usine"                 # le pattern a copier
-$Vault  = Join-Path $racine "vault"                 # le vault vit dans le dépôt factory, à la racine (relatif, jamais de chemin absolu en dur)
+
 $projet = Join-Path $Chemin $Nom
-$section = Join-Path $Vault "wiki\projets\$Nom"    # couche synthese du coffre (format LLM Wiki)
-$rawSection = Join-Path $Vault "raw\projets\$Nom"   # couche sources du coffre (immuable)
 
 if (-not (Test-Path $usine)) { throw "Pattern usine introuvable : $usine" }
 if (Test-Path $projet) { throw "Le dossier projet existe deja : $projet" }
-if (Test-Path $section) { throw "La section memoire wiki existe deja : $section" }
-if (Test-Path $rawSection) { throw "La section memoire raw existe deja : $rawSection" }
-if (-not (Test-Path $Vault)) { throw "Vault introuvable : $Vault (le dossier vault/ doit exister à la racine du dépôt factory)" }
-# Bootstrap du squelette : apres un clone frais, seuls les gabarits et .gitkeep sont publies
-foreach ($d in "wiki", "wiki\projets", "wiki\technos", "wiki\connaissances", "raw", "raw\projets") {
-    New-Item -ItemType Directory -Path (Join-Path $Vault $d) -Force | Out-Null
-}
-$gabarits = Join-Path $Vault "wiki\_gabarits"
-if ((Test-Path (Join-Path $gabarits "index.md")) -and -not (Test-Path (Join-Path $Vault "wiki\index.md"))) {
-    Copy-Item (Join-Path $gabarits "index.md") (Join-Path $Vault "wiki\index.md")
-}
-if ((Test-Path (Join-Path $gabarits "log.md")) -and -not (Test-Path (Join-Path $Vault "wiki\log.md"))) {
-    Copy-Item (Join-Path $gabarits "log.md") (Join-Path $Vault "wiki\log.md")
-}
 
 # 1. Le repo du logiciel : main (deploye) + dev (integration)
 New-Item -ItemType Directory -Path $projet | Out-Null
@@ -44,42 +33,35 @@ Copy-Item -Recurse -Path (Join-Path $usine ".vibe") -Destination (Join-Path $pro
 Copy-Item -Path (Join-Path $usine "AGENTS.md") -Destination (Join-Path $projet "AGENTS.md")
 New-Item -ItemType Directory -Path (Join-Path $projet "usine") -Force | Out-Null
 Copy-Item -Path (Join-Path $usine "factory.ps1") -Destination (Join-Path $projet "usine\factory.ps1")
-# 2c. Pointeur vers le vault du dépôt factory (chemin absolu, JAMAIS versionné : usine/.factory est gitignore)
+
+# 2c. Pointeur memoire (JAMAIS versionne : usine/.factory est gitignore) : v0.9.0 = connecteur NAS, plus de chemin de vault local
+#     factoryRoot sert au check de synchro projet vs pattern (merge) ; la memoire elle-meme est distante.
 New-Item -ItemType Directory -Path (Join-Path $projet "usine/.factory") -Force | Out-Null
-[pscustomobject]@{ vault = $Vault; factoryRoot = $racine } | ConvertTo-Json | Set-Content -Path (Join-Path $projet "usine/.factory/vault.json") -Encoding UTF8
+[pscustomobject]@{ connecteur = "vault-mcp"; factoryRoot = $racine; categorie = $Categorie } | ConvertTo-Json | Set-Content -Path (Join-Path $projet "usine/.factory/vault.json") -Encoding UTF8
 
-# 3. La section memoire du projet dans le vault (format LLM Wiki : raw = sources immuables, wiki = synthese des agents)
+# 3. Demande d'ingest memoire pour la SESSION (a executer via le connecteur vault-mcp, coffre NAS) :
+#    sections du projet + hub + etat + attentes + mesures + ligne index + entree log (regle : aucune note orpheline)
 $date = Get-Date -Format "yyyy-MM-dd"
-New-Item -ItemType Directory -Path $section, (Join-Path $rawSection "cadrage"), (Join-Path $rawSection "retours"), (Join-Path $rawSection "preuves") | Out-Null
-"# $Nom - etat reel`r`nProvenance : install, $date.`r`nSources : observation directe du code, $date (rien n existe encore).`r`n`r`n## Structure`r`n- (rien n existe encore)`r`n`r`n## Commandes`r`n- (aucune)`r`n" | Set-Content -Encoding UTF8 -Path (Join-Path $section "etat.md")
-"# $Nom - attentes`r`nProvenance : install, $date. (a completer par /cadrage)`r`nSources : (le cadrage sera archive dans raw\projets\$Nom\cadrage\)`r`n" | Set-Content -Encoding UTF8 -Path (Join-Path $section "attentes.md")
-"# $Nom - mesures`r`n`r`n| date | action | tokens in | tokens out | duree min | preuve |`r`n|---|---|---|---|---|---|`r`n" | Set-Content -Encoding UTF8 -Path (Join-Path $section "mesures.md")
+$demande = @"
+# Demandes memoire en attente (a executer par la SESSION via le connecteur vault-mcp)
 
-"# $Nom`r`nProvenance : install, $date ; description a completer au cadrage.`r`nSources : (le cadrage sera archive dans raw\projets\$Nom\cadrage\)`r`n`r`n## Description`r`n- (a completer par /cadrage)`r`n`r`n## Notes du projet`r`n- [[wiki/projets/$Nom/attentes|attentes]] : (a completer au cadrage)`r`n- [[wiki/projets/$Nom/etat|etat]] : (aucune livraison encore)`r`n- [[wiki/projets/$Nom/mesures|mesures]] : tokens auto par passe (mesures-auto.ps1)`r`n`r`n## Liens transverses`r`n- (aucune)`r`n" | Set-Content -Encoding UTF8 -Path (Join-Path $section "$Nom.md")
-
-# 3c. Ingest minimal du coffre : ligne index + entree log (regle ecrire-memoire : aucune note orpheline)
-$index = Join-Path $Vault "wiki\index.md"
-if (-not (Test-Path $index)) { throw "Index introuvable : $index" }
-$contenu = @(Get-Content -Encoding UTF8 -Path $index)
-$pos = [array]::IndexOf($contenu, "## Projets (un dossier par logiciel)")
-if ($pos -lt 0) { throw "Section Projets introuvable dans wiki\index.md" }
-$insert = $pos + 2
-$ligne = "- [[wiki/projets/$Nom/$Nom|$Nom]] : (a completer au cadrage) - hub du projet (description + toutes ses notes)"
-if ($insert -lt $contenu.Length) {
-    $nouveau = $contenu[0..($insert-1)] + @($ligne) + $contenu[$insert..($contenu.Length-1)]
-} else {
-    $nouveau = $contenu + @($ligne)
-}
-Set-Content -Encoding UTF8 -Path $index -Value $nouveau
-$log = Join-Path $Vault "wiki\log.md"
-"## [$date] installation | nouveau logiciel $Nom`r`n- Sections creees : wiki\projets\$Nom (attentes, etat, mesures, hub) + raw\projets\$Nom (cadrage, retours, preuves) + ligne index. Prochaine etape : /cadrage.`r`n" | Add-Content -Encoding UTF8 -Path $log
+## [$date] demande | installation de $Nom (categorie $Categorie)
+- Creer la section wiki : `wiki/projets/$Categorie/$Nom/` avec hub `$Nom.md`, `attentes.md`, `etat.md` (install, rien n'existe encore), `mesures.md` (en-tete `| date | action | tokens in | tokens out | duree min | preuve |`) — gabarits dans `wiki/_gabarits/` et dans ecrire-memoire.
+- Creer la section raw : `raw/projets/$Categorie/$Nom/` avec sous-dossiers `cadrage/`, `retours/`, `preuves/`.
+- Ligne dans `wiki/index.md` (section Projets, deux categories) : `- [[wiki/projets/$Categorie/$Nom/$Nom|$Nom]] : (a completer au cadrage) - hub du projet`.
+- Entree dans `wiki/log.md` : `## [$date] installation | nouveau logiciel $Nom (categorie $Categorie)` + puces de faits.
+- Verifier `wiki/SCHEMA.md` present (sinon le signaler a Marius).
+"@
+Set-Content -Path (Join-Path $projet "usine/.factory/demandes-memoire.md") -Value $demande -Encoding UTF8
 
 Write-Host ""
-Write-Host "Logiciel '$Nom' cree :"
+Write-Host "Logiciel '$Nom' cree (categorie $Categorie) :"
 Write-Host "  projet  : $projet"
-Write-Host "  memoire : $section (wiki) + $rawSection (raw)"
+Write-Host "  memoire : NAS via connecteur vault-mcp (AUCUNE copie locale, v0.9.0)"
+Write-Host "  demande d'ingest en attente : $projet\usine\.factory\demandes-memoire.md"
 Write-Host ""
 Write-Host "Prochaines etapes :"
+Write-Host "  0. Ouvrir une session Vibe (avec connecteur vault-mcp) et executer la demande d'ingest (vault_create_note / vault_append / ligne index / entree log)"
 Write-Host "  1. Ouvrir une session dediee Vibe Desktop sur le dossier du projet"
 Write-Host "  2. Lancer /cadrage et discuter jusqu au mot cadre"
 Write-Host "  3. Ouvrir une session NEUVE et lancer /construire"
